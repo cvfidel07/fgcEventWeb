@@ -1,0 +1,148 @@
+---
+import { event, schedule } from '../config';
+
+// Render inicial en la zona del evento; el script lo pasa a la zona del visitante.
+const dayFmt = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: event.timezone,
+});
+const timeFmt = new Intl.DateTimeFormat('es-ES', {
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: event.timezone,
+});
+---
+
+<section class="section container" aria-labelledby="info-title">
+  <h2 class="section-title" id="info-title">Información del evento</h2>
+
+  <div class="info">
+    {
+      schedule.length > 0 && (
+        <div class="info__block">
+          <h3 class="info__heading">Horario</h3>
+          <p class="info__tz muted">
+            Horas en <span data-tz-label>{event.timezone}</span>
+          </p>
+          <ol class="schedule">
+            {schedule.map((item) => (
+              <li class="schedule__item">
+                <time class="schedule__when" datetime={item.at.toISOString()} data-local-time>
+                  <span class="schedule__day">{dayFmt.format(item.at)}</span>
+                  <span class="schedule__time">{timeFmt.format(item.at)}</span>
+                </time>
+                <span class="schedule__title">{item.title}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )
+    }
+
+    {
+      event.format && (
+        <div class="info__block">
+          <h3 class="info__heading">Formato</h3>
+          <p class="info__text">{event.format}</p>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  const dayFmt = new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const timeFmt = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' });
+
+  document.querySelectorAll<HTMLTimeElement>('[data-local-time]').forEach((el) => {
+    const at = new Date(el.dateTime);
+    const day = el.querySelector('.schedule__day');
+    const time = el.querySelector('.schedule__time');
+    if (day) day.textContent = dayFmt.format(at);
+    if (time) time.textContent = timeFmt.format(at);
+  });
+
+  const tzLabel = document.querySelector('[data-tz-label]');
+  if (tzLabel) tzLabel.textContent = `tu zona horaria (${Intl.DateTimeFormat().resolvedOptions().timeZone})`;
+</script>
+
+<style>
+  .info {
+    display: grid;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .info {
+      grid-template-columns: 3fr 2fr;
+    }
+  }
+
+  .info__block {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .info__heading {
+    margin: 0 0 4px;
+    font-size: 1rem;
+  }
+
+  .info__tz {
+    margin: 0 0 12px;
+    font-size: 0.85rem;
+  }
+
+  .info__text {
+    margin: 0;
+    color: var(--text-muted);
+  }
+
+  .schedule {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .schedule__item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding-block: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .schedule__item:first-child {
+    border-top: 0;
+  }
+
+  .schedule__when {
+    display: contents;
+  }
+
+  .schedule__day {
+    grid-column: 1;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+
+  .schedule__time {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+
+  .schedule__title {
+    grid-column: 1;
+  }
+
+  .schedule__day::first-letter {
+    text-transform: uppercase;
+  }
+</style>

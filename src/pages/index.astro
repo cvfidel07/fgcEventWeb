@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import EventHeader from '../components/EventHeader.astro';
+import ParticipantCard from '../components/ParticipantCard.astro';
+import EventInfo from '../components/EventInfo.astro';
+import { event, sortedParticipants } from '../config';
+---
+
+<Base title={event.name} description={event.description} accentColor={event.accentColor}>
+  <EventHeader />
+
+  <main>
+    <section class="section container" aria-labelledby="participants-title">
+      <h2 class="section-title" id="participants-title">
+        Participantes <span class="muted">({sortedParticipants.length})</span>
+      </h2>
+      <div class="grid">
+        {sortedParticipants.map((p) => <ParticipantCard participant={p} />)}
+      </div>
+    </section>
+
+    <EventInfo />
+  </main>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  }
+</style>

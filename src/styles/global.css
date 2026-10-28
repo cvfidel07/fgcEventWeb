@@ -1,0 +1,87 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d0e12;
+  --surface: #16181f;
+  --surface-2: #1e212a;
+  --border: #2a2e3a;
+  --text: #eceef3;
+  --text-muted: #9aa0b0;
+  --accent: #e8457c;
+  --twitch: #9146ff;
+  --live: #eb0400;
+  --radius: 12px;
+  --gutter: 16px;
+  --max-width: 1120px;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max-width);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: 32px;
+}
+
+.section-title {
+  margin: 0 0 16px;
+  font-size: 1.25rem;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  border-color: var(--text-muted);
+}
+
+.button--twitch {
+  border-color: var(--twitch);
+  background: var(--twitch);
+  color: #fff;
+}
+
+.button--twitch:hover {
+  border-color: #a970ff;
+  background: #a970ff;
+}

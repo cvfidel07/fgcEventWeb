@@ -1,0 +1,35 @@
+{
+  "event": {
+    "name": "2XKO Community Cup",
+    "description": "Torneo online de la comunidad hispana de 2XKO. Dos semanas de pools, liguilla y Top 8 en directo.",
+    "startDate": "2026-12-01",
+    "endDate": "2026-12-14",
+    "timezone": "Europe/Madrid",
+    "location": "Online",
+    "format": "Duos 2v2, doble eliminación. Pools durante la primera semana, liguilla la segunda y Top 8 el último día.",
+    "officialTwitch": "ejemplo_oficial",
+    "accentColor": "#e8457c",
+    "links": [
+      { "label": "Bracket", "url": "https://start.gg/" },
+      { "label": "Reglamento", "url": "https://example.com/reglamento" },
+      { "label": "Discord", "url": "https://discord.com/" }
+    ],
+    "schedule": [
+      { "date": "2026-12-01", "time": "18:00", "title": "Ceremonia de apertura" },
+      { "date": "2026-12-02", "time": "18:00", "title": "Pools: grupo A" },
+      { "date": "2026-12-03", "time": "18:00", "title": "Pools: grupo B" },
+      { "date": "2026-12-09", "time": "19:00", "title": "Liguilla: jornada 1" },
+      { "date": "2026-12-11", "time": "19:00", "title": "Liguilla: jornada 2" },
+      { "date": "2026-12-14", "time": "17:00", "title": "Top 8" },
+      { "date": "2026-12-14", "time": "21:00", "title": "Gran final" }
+    ]
+  },
+  "participants": [
+    { "id": "ejemplo-uno", "name": "Ejemplo Uno", "twitch": "ejemplo_uno", "x": "ejemplo_uno", "champions": ["Ahri", "Yasuo"] },
+    { "id": "ejemplo-dos", "name": "Ejemplo Dos", "twitch": "ejemplo_dos", "x": "ejemplo_dos", "champions": ["Darius", "Illaoi"] },
+    { "id": "ejemplo-tres", "name": "Ejemplo Tres", "twitch": "ejemplo_tres", "champions": ["Ekko"] },
+    { "id": "ejemplo-cuatro", "name": "Ejemplo Cuatro", "twitch": "ejemplo_cuatro", "x": "ejemplo_cuatro", "champions": ["Jinx", "Vi"] },
+    { "id": "ejemplo-cinco", "name": "Ejemplo Cinco", "twitch": "ejemplo_cinco", "x": "ejemplo_cinco" },
+    { "id": "ejemplo-seis", "name": "Ejemplo Seis", "twitch": "ejemplo_seis", "x": "ejemplo_seis", "champions": ["Braum", "Ahri"] }
+  ]
+}

@@ -1,0 +1,151 @@
+---
+import { event, eventWindow, twitchUrl } from '../config';
+
+// Fechas a mediodía UTC para que el rango no se desplace de día al formatear.
+const dateRange = new Intl.DateTimeFormat('es-ES', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+}).formatRange(new Date(`${event.startDate}T12:00:00Z`), new Date(`${event.endDate}T12:00:00Z`));
+---
+
+<header class="hero">
+  <div class="container hero__inner">
+    {event.logo && <img class="hero__logo" src={event.logo} alt="" width="72" height="72" />}
+    <div class="hero__text">
+      <p class="hero__meta">
+        <span>{dateRange}</span>
+        <span aria-hidden="true">·</span>
+        <span>{event.location}</span>
+        <span
+          class="hero__status"
+          data-event-status
+          data-start={eventWindow.start.toISOString()}
+          data-end={eventWindow.end.toISOString()}
+          hidden></span>
+      </p>
+      <h1 class="hero__title">{event.name}</h1>
+      {event.description && <p class="hero__description">{event.description}</p>}
+      <nav class="hero__links" aria-label="Enlaces del evento">
+        {
+          event.officialTwitch && (
+            <a class="button button--twitch" href={twitchUrl(event.officialTwitch)} target="_blank" rel="noopener">
+              Canal oficial en Twitch
+            </a>
+          )
+        }
+        {
+          event.links.map((l) => (
+            <a class="button" href={l.url} target="_blank" rel="noopener">
+              {l.label}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </div>
+</header>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-event-status]');
+
+  if (el) {
+    const start = Date.parse(el.dataset.start ?? '');
+    const end = Date.parse(el.dataset.end ?? '');
+
+    const remaining = (ms: number) => {
+      const min = Math.ceil(ms / 60_000);
+      const d = Math.floor(min / 1440);
+      const h = Math.floor((min % 1440) / 60);
+      const m = min % 60;
+      if (d > 0) return `${d} d ${h} h`;
+      if (h > 0) return `${h} h ${m} min`;
+      return `${m} min`;
+    };
+
+    const render = () => {
+      const now = Date.now();
+      if (now < start) {
+        el.textContent = `Empieza en ${remaining(start - now)}`;
+        el.dataset.state = 'upcoming';
+      } else if (now < end) {
+        el.textContent = 'En curso';
+        el.dataset.state = 'live';
+      } else {
+        el.textContent = 'Finalizado';
+        el.dataset.state = 'ended';
+      }
+      el.hidden = false;
+    };
+
+    render();
+    setInterval(render, 30_000);
+  }
+</script>
+
+<style>
+  .hero {
+    padding-block: 40px 24px;
+    border-bottom: 1px solid var(--border);
+    background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%);
+  }
+
+  .hero__inner {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+  }
+
+  .hero__logo {
+    flex: none;
+    border-radius: var(--radius);
+  }
+
+  .hero__text {
+    min-width: 0;
+  }
+
+  .hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    align-items: center;
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .hero__status {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .hero__status[data-state='live'] {
+    background: var(--accent);
+    color: #fff;
+    text-transform: uppercase;
+  }
+
+  .hero__title {
+    margin: 8px 0;
+    font-size: clamp(1.75rem, 5vw, 2.75rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .hero__description {
+    max-width: 60ch;
+    margin: 0 0 16px;
+    color: var(--text-muted);
+  }
+
+  .hero__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

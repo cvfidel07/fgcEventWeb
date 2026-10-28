@@ -1,0 +1,141 @@
+---
+import type { Participant } from '../config/schema';
+import { twitchUrl, xUrl } from '../config';
+
+interface Props {
+  participant: Participant;
+}
+
+const { participant: p } = Astro.props;
+
+const initials = p.name
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((w) => w[0]?.toUpperCase() ?? '')
+  .join('');
+---
+
+<article class="card" data-participant={p.id} data-twitch={p.twitch}>
+  <div class="card__head">
+    {
+      p.avatar ? (
+        <img class="card__avatar" src={p.avatar} alt="" width="56" height="56" loading="lazy" />
+      ) : (
+        <span class="card__avatar card__avatar--initials" aria-hidden="true">
+          {initials}
+        </span>
+      )
+    }
+    <div class="card__id">
+      <h3 class="card__name">{p.name}</h3>
+      <p class="card__login muted">
+        twitch.tv/{p.twitch}{p.x && <> · @{p.x}</>}
+      </p>
+    </div>
+  </div>
+
+  {
+    p.champions.length > 0 && (
+      <ul class="card__champions" aria-label="Campeones principales">
+        {p.champions.map((c) => (
+          <li>{c}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  <div class="card__actions">
+    <a
+      class="button button--twitch"
+      href={twitchUrl(p.twitch)}
+      target="_blank"
+      rel="noopener"
+      aria-label={`Ver a ${p.name} en Twitch`}>
+      Ver en Twitch
+    </a>
+    {
+      p.x && (
+        <a class="button" href={xUrl(p.x)} target="_blank" rel="noopener" aria-label={`Perfil de ${p.name} en X`}>
+          Ver en X
+        </a>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .card__head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  .card__avatar {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .card__avatar--initials {
+    display: grid;
+    place-items: center;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .card__id {
+    min-width: 0;
+  }
+
+  .card__name {
+    margin: 0;
+    font-size: 1.05rem;
+    overflow-wrap: anywhere;
+  }
+
+  .card__login {
+    margin: 0;
+    font-size: 0.85rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card__champions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card__champions li {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .card__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+  }
+</style>
