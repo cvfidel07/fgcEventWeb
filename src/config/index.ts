@@ -22,8 +22,9 @@ export const eventWindow = {
   end: zonedTimeToUtc(addDays(event.endDate, 1), '00:00', event.timezone),
 };
 
+// Los actos sin hora se ordenan al principio de su día.
 export const schedule = event.schedule
-  .map((item) => ({ ...item, at: zonedTimeToUtc(item.date, item.time, event.timezone) }))
+  .map((item) => ({ ...item, at: zonedTimeToUtc(item.date, item.time ?? '00:00', event.timezone) }))
   .sort((a, b) => a.at.getTime() - b.at.getTime());
 
 export const sortedParticipants = [...participants].sort((a, b) =>

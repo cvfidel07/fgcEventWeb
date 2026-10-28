@@ -1,4 +1,5 @@
 ---
+import '@fontsource-variable/archivo/wdth-italic.css';
 import '../styles/global.css';
 
 interface Props {
@@ -17,7 +18,7 @@ const { title, description, accentColor } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="theme-color" content="#0d0e12" />
+    <meta name="theme-color" content="#0a0d0b" />
   </head>
   <body style={accentColor ? `--accent: ${accentColor}` : undefined}>
     <slot />

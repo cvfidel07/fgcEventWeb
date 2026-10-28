@@ -1,17 +1,19 @@
 :root {
   color-scheme: dark;
-  --bg: #0d0e12;
-  --surface: #16181f;
-  --surface-2: #1e212a;
-  --border: #2a2e3a;
-  --text: #eceef3;
-  --text-muted: #9aa0b0;
-  --accent: #e8457c;
-  --twitch: #9146ff;
+  /* Paleta de la marca 2XKO: negro con tinte verde y lima. */
+  --bg: #0a0d0b;
+  --surface: #131815;
+  --surface-2: #1b221d;
+  --border: #29322b;
+  --text: #edf2ec;
+  --text-muted: #9ba79d;
+  --accent: #bcf254;
+  --accent-ink: #0a0d0b;
   --live: #eb0400;
   --radius: 12px;
   --gutter: 16px;
   --max-width: 1120px;
+  --font-display: 'Archivo Variable', 'Arial Black', system-ui, sans-serif;
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
 }
@@ -52,9 +54,24 @@ a {
   padding-block: 32px;
 }
 
+/* Rótulos al estilo de la marca: palo seco extendido, muy grueso y en cursiva. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
 .section-title {
   margin: 0 0 16px;
-  font-size: 1.25rem;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-stretch: 115%;
+  font-style: italic;
+  font-weight: 800;
+  text-transform: uppercase;
 }
 
 .muted {
@@ -76,16 +93,19 @@ a {
 }
 
 .button:hover {
-  border-color: var(--text-muted);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
-.button--twitch {
-  border-color: var(--twitch);
-  background: var(--twitch);
-  color: #fff;
+/* Botón principal en la lima de la marca. */
+.button--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
-.button--twitch:hover {
-  border-color: #a970ff;
-  background: #a970ff;
+.button--primary:hover {
+  border-color: color-mix(in srgb, var(--accent) 80%, #fff);
+  background: color-mix(in srgb, var(--accent) 80%, #fff);
+  color: var(--accent-ink);
 }

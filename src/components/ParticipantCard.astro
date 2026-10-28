@@ -13,6 +13,8 @@ const initials = p.name
   .slice(0, 2)
   .map((w) => w[0]?.toUpperCase() ?? '')
   .join('');
+
+const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x && `@${p.x}`].filter(Boolean);
 ---
 
 <article class="card" data-participant={p.id} data-twitch={p.twitch}>
@@ -31,17 +33,19 @@ const initials = p.name
     </span>
     <div class="card__id">
       <h3 class="card__name">{p.name}</h3>
-      <p class="card__login muted">
-        twitch.tv/{p.twitch}{p.x && <> · @{p.x}</>}
-      </p>
+      <p class="card__login muted">{handles.join(' · ')}</p>
     </div>
   </div>
 
-  <a class="card__live" href={twitchUrl(p.twitch)} target="_blank" rel="noopener" data-live-info hidden>
-    <img class="card__thumb" alt="" width="440" height="248" data-live-thumb />
-    <span class="card__title" data-live-title></span>
-    <span class="card__meta muted" data-live-meta></span>
-  </a>
+  {
+    p.twitch && (
+      <a class="card__live" href={twitchUrl(p.twitch)} target="_blank" rel="noopener" data-live-info hidden>
+        <img class="card__thumb" alt="" width="440" height="248" data-live-thumb />
+        <span class="card__title" data-live-title />
+        <span class="card__meta muted" data-live-meta />
+      </a>
+    )
+  }
 
   {
     p.champions.length > 0 && (
@@ -53,23 +57,27 @@ const initials = p.name
     )
   }
 
-  <div class="card__actions">
-    <a
-      class="button button--twitch"
-      href={twitchUrl(p.twitch)}
-      target="_blank"
-      rel="noopener"
-      aria-label={`Ver a ${p.name} en Twitch`}>
-      Ver en Twitch
-    </a>
-    {
-      p.x && (
-        <a class="button" href={xUrl(p.x)} target="_blank" rel="noopener" aria-label={`Perfil de ${p.name} en Twitter`}>
-          Ver en Twitter
-        </a>
-      )
-    }
-  </div>
+  {
+    (p.twitch || p.x) && (
+      <div class="card__actions">
+        {p.twitch && (
+          <a
+            class="button button--primary"
+            href={twitchUrl(p.twitch)}
+            target="_blank"
+            rel="noopener"
+            aria-label={`Ver a ${p.name} en Twitch`}>
+            Ver en Twitch
+          </a>
+        )}
+        {p.x && (
+          <a class="button" href={xUrl(p.x)} target="_blank" rel="noopener" aria-label={`Perfil de ${p.name} en Twitter`}>
+            Ver en Twitter
+          </a>
+        )}
+      </div>
+    )
+  }
 </article>
 
 <style>

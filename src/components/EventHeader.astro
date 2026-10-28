@@ -32,8 +32,7 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
         )
       }
       <p class="hero__meta">
-        <span>{dateRange}</span>
-        <span aria-hidden="true">·</span>
+        <span class="hero__date">{dateRange}</span>
         <span>{event.location}</span>
         <span
           class="hero__status"
@@ -42,12 +41,12 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
           data-end={eventWindow.end.toISOString()}
           hidden></span>
       </p>
-      <h1 class="hero__title">{event.name}</h1>
+      <h1 class="hero__title display">{event.name}</h1>
       {event.description && <p class="hero__description">{event.description}</p>}
       <nav class="hero__links" aria-label="Enlaces del evento">
         {
           event.officialTwitch && (
-            <a class="button button--twitch" href={twitchUrl(event.officialTwitch)} target="_blank" rel="noopener">
+            <a class="button button--primary" href={twitchUrl(event.officialTwitch)} target="_blank" rel="noopener">
               Canal oficial en Twitch
             </a>
           )
@@ -103,9 +102,9 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
 
 <style>
   .hero {
-    padding-block: 40px 24px;
-    border-bottom: 1px solid var(--border);
-    background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%);
+    padding-block: 40px 28px;
+    border-bottom: 3px solid var(--accent);
+    background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%);
   }
 
   .hero__inner {
@@ -175,15 +174,29 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
 
   .hero__status[data-state='live'] {
     background: var(--accent);
-    color: #fff;
+    color: var(--accent-ink);
     text-transform: uppercase;
   }
 
+  .hero__date {
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-stretch: 115%;
+    font-style: italic;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  /* Blanco con contorno y sombra negros, como el rótulo del cartel. */
   .hero__title {
-    margin: 8px 0;
-    font-size: clamp(1.75rem, 5vw, 2.75rem);
-    line-height: 1.1;
+    margin: 12px 0;
+    color: #fff;
+    font-size: clamp(2rem, 7vw, 3.75rem);
+    line-height: 1.05;
     overflow-wrap: anywhere;
+    paint-order: stroke fill;
+    text-shadow: 0 4px 0 #000;
+    -webkit-text-stroke: 0.08em #000;
   }
 
   .hero__description {

@@ -35,7 +35,8 @@ export function startLiveStatus(): void {
   const isLive = (card: HTMLElement) => Boolean(data?.streams[card.dataset.twitch ?? '']);
 
   function renderCard(card: HTMLElement): void {
-    const login = card.dataset.twitch ?? '';
+    const login = card.dataset.twitch;
+    if (!login) return; // Participante sin canal de Twitch: nunca está en directo.
     const stream = data?.streams[login];
 
     card.toggleAttribute('data-live', Boolean(stream));

@@ -1,7 +1,8 @@
 ---
 import { event, schedule } from '../config';
 
-// Render inicial en la zona del evento; el script lo pasa a la zona del visitante.
+// Los actos con hora se pintan en la zona del evento y el script los pasa a la del visitante.
+// Los de solo día no se convierten: el día es el del evento para todo el mundo.
 const dayFmt = new Intl.DateTimeFormat('es-ES', {
   weekday: 'long',
   day: 'numeric',
@@ -13,6 +14,7 @@ const timeFmt = new Intl.DateTimeFormat('es-ES', {
   minute: '2-digit',
   timeZone: event.timezone,
 });
+const hasTimes = schedule.some((item) => item.time);
 ---
 
 <section class="section container" aria-labelledby="info-title">
@@ -22,17 +24,25 @@ const timeFmt = new Intl.DateTimeFormat('es-ES', {
     {
       schedule.length > 0 && (
         <div class="info__block">
-          <h3 class="info__heading">Horario</h3>
-          <p class="info__tz muted">
-            Horas en <span data-tz-label>{event.timezone}</span>
-          </p>
+          <h3 class="info__heading">Calendario</h3>
+          {hasTimes && (
+            <p class="info__tz muted">
+              Horas en <span data-tz-label>{event.timezone}</span>
+            </p>
+          )}
           <ol class="schedule">
             {schedule.map((item) => (
               <li class="schedule__item">
-                <time class="schedule__when" datetime={item.at.toISOString()} data-local-time>
-                  <span class="schedule__day">{dayFmt.format(item.at)}</span>
-                  <span class="schedule__time">{timeFmt.format(item.at)}</span>
-                </time>
+                {item.time ? (
+                  <time class="schedule__when" datetime={item.at.toISOString()} data-local-time>
+                    <span class="schedule__day">{dayFmt.format(item.at)}</span>
+                    <span class="schedule__time">{timeFmt.format(item.at)}</span>
+                  </time>
+                ) : (
+                  <time class="schedule__when" datetime={item.date}>
+                    <span class="schedule__day">{dayFmt.format(item.at)}</span>
+                  </time>
+                )}
                 <span class="schedule__title">{item.title}</span>
               </li>
             ))}
@@ -71,13 +81,7 @@ const timeFmt = new Intl.DateTimeFormat('es-ES', {
 <style>
   .info {
     display: grid;
-    gap: 24px;
-  }
-
-  @media (min-width: 768px) {
-    .info {
-      grid-template-columns: 3fr 2fr;
-    }
+    gap: 16px;
   }
 
   .info__block {
@@ -88,12 +92,12 @@ const timeFmt = new Intl.DateTimeFormat('es-ES', {
   }
 
   .info__heading {
-    margin: 0 0 4px;
+    margin: 0 0 12px;
     font-size: 1rem;
   }
 
   .info__tz {
-    margin: 0 0 12px;
+    margin: -8px 0 12px;
     font-size: 0.85rem;
   }
 
@@ -102,22 +106,30 @@ const timeFmt = new Intl.DateTimeFormat('es-ES', {
     color: var(--text-muted);
   }
 
+  /* Dos columnas que se leen de arriba abajo, como un calendario. */
   .schedule {
     margin: 0;
     padding: 0;
     list-style: none;
+    column-gap: 12px;
+  }
+
+  @media (min-width: 640px) {
+    .schedule {
+      columns: 2;
+    }
   }
 
   .schedule__item {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 2px 12px;
-    padding-block: 10px;
-    border-top: 1px solid var(--border);
-  }
-
-  .schedule__item:first-child {
-    border-top: 0;
+    margin-bottom: 8px;
+    padding: 10px 12px;
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface-2);
+    break-inside: avoid;
   }
 
   .schedule__when {
@@ -126,8 +138,9 @@ const timeFmt = new Intl.DateTimeFormat('es-ES', {
 
   .schedule__day {
     grid-column: 1;
-    color: var(--text-muted);
+    color: var(--accent);
     font-size: 0.85rem;
+    font-weight: 600;
   }
 
   .schedule__time {

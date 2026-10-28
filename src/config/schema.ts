@@ -33,14 +33,18 @@ const link = z.object({
 
 const scheduleItem = z.object({
   date: isoDate,
-  time: hhmm,
+  // Opcional: sin hora (o con "") el acto se muestra solo con el día.
+  time: z
+    .union([hhmm, z.literal('')])
+    .optional()
+    .transform((t) => t || undefined),
   title: z.string().min(1),
 });
 
 const participant = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/, 'El id solo admite minúsculas, números y guiones'),
   name: z.string().min(1),
-  twitch: twitchLogin,
+  twitch: twitchLogin.optional(),
   x: xHandle.optional(),
   champions: z.array(z.string().min(1)).default([]),
   avatar: z.url().optional(),
@@ -81,14 +85,16 @@ export const configSchema = z
     const seen = { id: new Set<string>(), twitch: new Set<string>() };
     cfg.participants.forEach((p, i) => {
       for (const key of ['id', 'twitch'] as const) {
-        if (seen[key].has(p[key])) {
+        const value = p[key];
+        if (value === undefined) continue;
+        if (seen[key].has(value)) {
           ctx.addIssue({
             code: 'custom',
             path: ['participants', i, key],
-            message: `"${p[key]}" está repetido`,
+            message: `"${value}" está repetido`,
           });
         }
-        seen[key].add(p[key]);
+        seen[key].add(value);
       }
     });
   });
