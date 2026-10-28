@@ -1,6 +1,6 @@
 # Web evento 2XKO — Especificación
 
-28 oct 2026 · @cvfidel07 · Estado: pendiente de aprobación
+28 oct 2026 · @cvfidel07 · Estado: criterios de aceptación confirmados; pendientes D2–D4
 
 ## Resumen y objetivos
 
@@ -12,7 +12,9 @@ Objetivos de la v1:
 2. Ir al canal de Twitch de un participante con un clic (enlace que abre twitch.tv en una pestaña nueva).
 3. Acceder a la actividad en X de cada participante.
 4. Consultar la info del evento: fechas, horario, formato, enlaces oficiales.
-5. Coste de operación cero o casi cero (ver [plan de despliegue](plan-despliegue.md)).
+5. Coste de operación de 0 USD/mes (ver [plan de despliegue](plan-despliegue.md)).
+
+Dimensiones del evento: 2 semanas, unos 35 participantes y unas 200 visitas al día de pico.
 
 ## Alcance
 
@@ -24,7 +26,7 @@ La v1 es solo lectura: muestra datos de Twitch y X, no publica nada ni requiere 
 | Estado en directo vía API de Twitch | Login de usuarios, chat propio, notificaciones push |
 | Enlace al canal de Twitch de cada participante | Reproductor o chat de Twitch embebido en la web |
 | Enlaces a X y posts destacados (ver Arquitectura) | Brackets / resultados en vivo (start.gg) |
-| Sección de info del evento | Lectura masiva de timelines de X por API de pago |
+| Sección de info del evento | Lectura automática de posts de X por API de pago (funcionalidad futura) |
 | | Multi-evento o multi-idioma |
 
 ## Funcionalidades
@@ -35,7 +37,7 @@ La v1 es solo lectura: muestra datos de Twitch y X, no publica nada ni requiere 
 | F2 | Estado en directo | Badge LIVE, título del stream, juego, viewers, tiempo en directo y miniatura. Se refresca cada 60 s sin recargar la página. |
 | F3 | Filtro "Solo en directo" | Conmutador para ocultar a quien no emite; contador "X de N en directo". |
 | F4 | Enlace al canal | Botón "Ver en Twitch" en cada tarjeta que abre `twitch.tv/<canal>` en una pestaña nueva. Destacado si el participante está en directo. |
-| F5 | Actividad en X | Por participante: enlace al perfil y, si se configura, posts destacados embebidos. Ver Arquitectura para las opciones. |
+| F5 | Actividad en X | Por participante: enlace al perfil de X y, si se configuran a mano en `featuredPosts`, posts destacados embebidos (gratis, sin API). La lectura automática queda para el futuro. |
 | F6 | Info del evento | Nombre, fechas, sede u online, horario por día, formato, enlaces (bracket, reglamento, canal oficial). Todo desde la config. |
 | F7 | Canal oficial destacado | Si el canal del evento está en directo, aparece arriba un banner "EN DIRECTO" con enlace a su canal. |
 
@@ -105,7 +107,7 @@ El navegador nunca ve credenciales, y la caché de 60 s hace que cualquier núme
 
 - La API de X es de pago por uso: $0,005 por post leído y $0,010 por lookup de usuario, con deduplicación dentro del día UTC. La página de precios no ofrece plan gratuito de lectura.
 - Por eso la v1 usa los embeds oficiales de posts concretos (`featuredPosts`) y el enlace al perfil: gratis y sin credenciales.
-- El coste de leer timelines por API (opción B de D1) se estima en el plan de despliegue.
+- Leer posts automáticamente por API (opción B de D1) queda como funcionalidad futura; su coste estimado está en el plan de despliegue.
 
 ## UI y comportamiento
 
@@ -125,11 +127,11 @@ Comportamiento:
 
 ## Riesgos y decisiones abiertas
 
-La decisión que más condiciona coste y alcance es cómo mostrar X (D1).
+D1 está decidida; quedan por decidir D2–D4.
 
 | ID | Decisión o riesgo | Opciones | Propuesta |
 | --- | --- | --- | --- |
-| D1 | Cómo mostrar la actividad de X | A) enlace al perfil + posts destacados embebidos manualmente (gratis) · B) leer los últimos posts por API de X (de pago, por post leído) · C) widget de timeline de X (poco fiable, a menudo exige login) | A en v1; B solo si el presupuesto lo permite |
+| D1 | Cómo mostrar la actividad de X | A) enlace al perfil + posts destacados embebidos manualmente (gratis) · B) leer los últimos posts por API de X (de pago, por post leído) · C) widget de timeline de X (poco fiable, a menudo exige login) | **Decidido**: A en v1 (coste 0); B como funcionalidad futura |
 | D2 | Framework | Astro (estático, poco JS) · Vite + React · HTML/JS sin framework | Astro + un componente interactivo para la rejilla |
 | D3 | Formato de config | JSON (validable) · YAML (más legible) | JSON con esquema |
 | D4 | Idioma de la web | Español · Inglés · ambos | Pendiente |
@@ -138,17 +140,17 @@ La decisión que más condiciona coste y alcance es cómo mostrar X (D1).
 
 ## Plan de implementación y aprobación
 
-La implementación empieza cuando D1–D4 estén decididas y este documento aprobado. Cada fase termina con una demo desplegada en preview.
+La implementación empieza cuando D2–D4 estén decididas y este documento aprobado. Cada fase termina con una demo desplegada en preview.
 
 1. **Base**: proyecto Astro, esquema y carga de `event.config.json`, cabecera e info del evento con datos de ejemplo.
 2. **Twitch**: función `/api/live` (token, consulta, caché), tarjetas con estado en directo y enlace al canal, refresco cada 60 s, orden y filtro.
 3. **X**: enlaces a perfiles y posts destacados embebidos (opción A de D1).
 4. **Pulido y despliegue**: estilos del evento, accesibilidad básica, dominio, publicación en producción (ver plan de despliegue).
 
-Criterios de aceptación de la v1:
+Criterios de aceptación de la v1, confirmados por @cvfidel07 el 28 oct 2026 (se marcan al verificarlos en la implementación):
 
 - [ ] Añadir un participante solo requiere editar la config y hacer push.
-- [ ] Un participante que empieza a emitir aparece como LIVE en ≤ 2 min.
+- [ ] Un participante que empieza a emitir aparece como LIVE en menos de 2 min.
 - [ ] La web funciona en móvil sin scroll horizontal.
 - [ ] Ninguna credencial de Twitch o X llega al navegador.
-- [ ] Coste mensual dentro de lo acordado en el plan de despliegue.
+- [ ] Coste mensual de 0 USD.

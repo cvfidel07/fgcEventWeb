@@ -1,10 +1,12 @@
 # Web evento 2XKO — Plan de despliegue
 
-28 oct 2026 · @cvfidel07 · Estado: en discusión
+28 oct 2026 · @cvfidel07 · Estado: decisiones tomadas, listo para implementar
 
 ## Requisitos de despliegue
 
-La web se puede desplegar gratis: hosting estático + una función pequeña, y la API de Twitch no cuesta nada. El único coste real posible es leer posts de X por API, que la v1 evita.
+La web se despliega gratis en Cloudflare Pages: coste 0 USD/mes. Con unas 200 visitas al día de pico, el evento usa menos del 1 % del límite gratuito. La lectura de X por API, lo único con coste, queda como funcionalidad futura.
+
+Datos del evento: dura 2 semanas, tiene unos 35 participantes y se esperan unas 200 visitas al día de pico. Es de uso propio de la comunidad, sin patrocinadores.
 
 Lo que hay que alojar:
 
@@ -17,11 +19,14 @@ El dato que decide el plan es el número de peticiones a la función. Como el st
 
 | Escenario | Visitas al día | Peticiones por visita (≈ 3 min) | Peticiones/día a `/api/live` |
 | --- | --- | --- | --- |
+| **Evento previsto** | **200** | **4** | **800 (0,8 % del límite)** |
 | Pequeño | 500 | 4 | 2.000 |
 | Medio | 5.000 | 4 | 20.000 |
 | Grande | 20.000 | 4 | 80.000 |
 
-Cálculo: visitas × (1 + minutos de visita). La duración de 3 min y las cifras de visitas son supuestos; la cifra real es una pregunta abierta. Con este uso, el límite gratuito de 100.000/día da para unas 25.000 visitas diarias.
+Cálculo: visitas × (1 + minutos de visita). La duración de 3 min es un supuesto. En las 2 semanas del evento salen unas 11.200 peticiones en total; el límite gratuito de 100.000/día da para unas 25.000 visitas diarias.
+
+Por el lado de Twitch, los 35 participantes caben en una sola llamada a `Get Streams` (máximo 100 por llamada).
 
 El límite que puede notarse antes es el de 1.000 peticiones por minuto, en un pico concreto (p. ej. al anunciar el Top 8 en X). Si se supera, esos visitantes ven el último estado conocido en lugar de un error.
 
@@ -36,11 +41,11 @@ Cloudflare Pages es la mejor opción gratuita: ancho de banda sin límite public
 | [Vercel Hobby](https://vercel.com/docs/plans/hobby-plan) | Funciones incluidas | Solo uso personal y no comercial; invocaciones 100.000 o 1 M/mes según fuente | Función bloqueada hasta 30 días | Pro: de pago por miembro |
 | GitHub Pages | Estático gratis | Sin funciones: el estado de Twitch tendría que generarlo un cron de GitHub Actions (mínimo cada 5 min, a menudo con retraso) | — | — |
 
-Las cifras de Cloudflare vienen de su documentación; las de Netlify y Vercel no las he podido confirmar en sus páginas oficiales y hay que revisarlas antes de elegir.
+Las cifras de Cloudflare vienen de su documentación; las de Netlify y Vercel no las he podido confirmar en sus páginas oficiales. Como el uso no es comercial, Vercel Hobby también sería válido, pero Cloudflare sigue siendo la opción con más margen.
 
 ## Costes de las APIs
 
-Twitch es gratis; X cobra por cada post leído, así que solo cuesta si elegimos la opción B de la especificación.
+Twitch es gratis. X cobra por cada post leído; por eso la lectura automática de X (opción B) queda como funcionalidad futura y la v1 no la usa.
 
 | API | Modelo | Precio | Notas |
 | --- | --- | --- | --- |
@@ -48,15 +53,15 @@ Twitch es gratis; X cobra por cada post leído, así que solo cuesta si elegimos
 | [X API](https://docs.x.com/x-api/getting-started/pricing) | Pago por uso con créditos prepagados | 0,005 USD por post leído; 0,010 USD por lookup de usuario | Un post ya cobrado no se vuelve a cobrar dentro del mismo día UTC; límite de 3 M posts/mes; X regala 20 USD de crédito tras la primera compra |
 | Embeds de posts de X (opción A) | Widget oficial | 0 USD | Sin credenciales; solo los posts que pongamos en la config |
 
-Estimación de la opción B, leyendo solo posts nuevos de cada participante:
+Estimación de la opción B, como referencia para cuando se plantee la funcionalidad futura (solo posts nuevos de cada participante):
 
 > coste/día ≈ participantes × posts nuevos/día × 0,005 USD
 
-Con 20 participantes y 10 posts al día cada uno salen 200 posts, 1 USD/día: unos 2–3 USD para un evento de fin de semana, cubiertos por el crédito promocional. Las cifras de participantes y posts son supuestos a confirmar.
+Con 35 participantes y 10 posts al día cada uno salen 350 posts, 1,75 USD/día: unos 25 USD para las 2 semanas del evento. Los 10 posts/día son un supuesto.
 
 ## Recomendación y coste total
 
-Recomiendo Cloudflare Pages en plan gratuito: coste 0 USD hasta unas 25.000 visitas al día, muy por encima de lo esperable para un evento de comunidad.
+Decidido: Cloudflare Pages en plan gratuito, con el subdominio `*.pages.dev` mientras se prueba la web. Coste 0 USD/mes; el plan gratuito aguanta hasta unas 25.000 visitas al día y el evento prevé 200.
 
 Medidas para quedar holgadamente dentro del límite:
 
@@ -67,10 +72,23 @@ Medidas para quedar holgadamente dentro del límite:
 
 | Configuración | Coste |
 | --- | --- |
-| Cloudflare Pages gratis + subdominio `*.pages.dev` + X opción A | 0 USD |
-| + dominio propio (p. ej. `.com`) | unos 10–15 USD/año (precio aproximado, depende del registrador) |
-| + Workers Paid durante el mes del evento (poco probable que haga falta) | 5 USD |
-| + X opción B (20 participantes, fin de semana) | unos 2–3 USD, cubiertos por el crédito promocional de 20 USD |
+| **v1: Cloudflare Pages gratis + subdominio `*.pages.dev` + enlaces a X** | **0 USD** |
+| Opcional, tras las pruebas: dominio propio (p. ej. `.com`) | unos 10–15 USD/año (precio aproximado, depende del registrador) |
+| No necesario con 200 visitas/día: Workers Paid | 5 USD/mes |
+| Funcionalidad futura: X opción B (35 participantes, 2 semanas) | unos 25 USD por evento |
+
+## Cuentas y credenciales
+
+Las dos cuentas las gestiona @cvfidel07. Solo hay que crear un par de credenciales de Twitch; el token de acceso lo genera la propia función.
+
+| Cuenta | Qué se crea | Dónde se guarda | ¿Caduca? |
+| --- | --- | --- | --- |
+| Twitch (dev.twitch.tv) | Una aplicación, que da un **Client ID** y un **Client Secret** | Como secretos cifrados del proyecto en Cloudflare Pages | El Secret no, salvo que se regenere |
+| Twitch (automático) | Token de aplicación (*app access token*) que la función pide con el Client ID y el Secret | En memoria o caché de la función; nunca en el repo ni en el navegador | Sí; la función lo renueva sola al caducar |
+| Cloudflare | Conexión del proyecto Pages con el repo de GitHub (autorización OAuth desde el panel) | Lo gestiona Cloudflare | No |
+| GitHub | Nada nuevo | — | — |
+
+No hace falta un token de API de Cloudflare: solo se necesitaría para desplegar desde la terminal o desde GitHub Actions, y aquí despliega Cloudflare directamente al hacer push.
 
 ## Pasos de despliegue
 
@@ -85,11 +103,15 @@ Todo el flujo cabe en un push: Cloudflare construye y publica cada commit a `mai
 
 CI: el build valida `event.config.json` contra su esquema; si falla, Cloudflare no publica y la versión anterior sigue en línea.
 
-## Preguntas abiertas
+## Decisiones
 
-- [ ] ¿Cuántas visitas al día esperáis en el día de más público? Con menos de ~25.000 basta el plan gratuito.
-- [ ] ¿Cuántos participantes habrá y cuántos días dura el evento?
-- [ ] ¿Dominio propio o vale `*.pages.dev`?
-- [ ] ¿X opción A (gratis) o B (unos pocos USD)? Decisión D1 de la [especificación](especificacion.md).
-- [ ] ¿Hay patrocinadores? Si el uso es comercial, Vercel Hobby queda descartado.
-- [ ] ¿Quién gestiona la cuenta de Cloudflare y la app de Twitch (tú u otra persona de la organización)?
+Respondidas por @cvfidel07 el 28 oct 2026.
+
+| Pregunta | Respuesta |
+| --- | --- |
+| Visitas al día en el pico | Unas 200; basta el plan gratuito |
+| Participantes y duración | Unos 35 participantes; el evento dura 2 semanas |
+| Dominio | Sin decidir; se usa `*.pages.dev` mientras se prueba la web |
+| X | La lectura con coste queda como funcionalidad futura (ver D1 de la [especificación](especificacion.md)) |
+| Patrocinadores | No; uso propio de la comunidad, objetivo coste 0 |
+| Gestión de cuentas | @cvfidel07 gestiona Cloudflare y la app de Twitch |
