@@ -145,10 +145,10 @@ Especificación aprobada el 28 oct 2026; la implementación puede empezar. Cada 
 2. **Twitch en directo**: función `/api/live` (token, consulta, caché), estado en directo en las tarjetas, refresco cada 60 s, orden y filtro.
 3. **Pulido y despliegue**: estilos del evento, accesibilidad básica, dominio, publicación en producción (ver plan de despliegue).
 
-Criterios de aceptación de la v1, confirmados por @cvfidel07 el 28 oct 2026 (se marcan al verificarlos en la implementación):
+Criterios de aceptación de la v1, confirmados por @cvfidel07 el 28 oct 2026:
 
-- [ ] Añadir un participante solo requiere editar la config y hacer push.
-- [ ] Un participante que empieza a emitir aparece como LIVE en menos de 2 min.
-- [ ] La web funciona en móvil sin scroll horizontal.
-- [ ] Ninguna credencial de Twitch o X llega al navegador.
-- [ ] Coste mensual de 0 USD.
+- [x] Añadir un participante solo requiere editar la config y hacer push.
+- [x] Un participante que empieza a emitir aparece como LIVE en menos de 2 min.
+- [x] La web funciona en móvil sin scroll horizontal.
+- [x] Ninguna credencial de Twitch o X llega al navegador.
+- [x] Coste mensual de 0 USD.
