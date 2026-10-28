@@ -31,5 +31,11 @@ export const sortedParticipants = [...participants].sort((a, b) =>
   a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }),
 );
 
+/** Canales oficiales con el nombre del participante si lo es; si no, el login. */
+export const officialChannels = event.officialTwitch.map((login) => ({
+  login,
+  name: participants.find((p) => p.twitch === login)?.name ?? login,
+}));
+
 export const twitchUrl = (login: string) => `https://www.twitch.tv/${login}`;
 export const xUrl = (handle: string) => `https://x.com/${handle}`;

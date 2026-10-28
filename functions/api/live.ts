@@ -8,7 +8,7 @@ const AVATARS_TTL_MS = 24 * 60 * 60 * 1000;
 // La config ya se valida en el build de Astro; aquí solo se normalizan los logins.
 const logins = [
   ...new Set(
-    [...config.participants.map((p) => p.twitch), config.event.officialTwitch]
+    [...config.participants.map((p) => p.twitch), ...[config.event.officialTwitch ?? []].flat()]
       .filter((l): l is string => Boolean(l))
       .map((l) => l.toLowerCase()),
   ),

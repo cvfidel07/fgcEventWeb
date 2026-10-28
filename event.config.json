@@ -7,7 +7,7 @@
     "timezone": "Europe/Madrid",
     "location": "Online",
     "format": "Ladder y torneo final",
-    "officialTwitch": "FT_Axore",
+    "officialTwitch": ["FT_Axore", "llmlx"],
     "accentColor": "#bcf254",
     "links": [
       { "label": "Ladder", "url": "https://www.start.gg/tournament/ladder-de-la-perrera/details" },

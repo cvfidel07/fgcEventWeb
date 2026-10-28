@@ -60,7 +60,11 @@ export const configSchema = z
       timezone,
       location: z.string().min(1),
       format: z.string().optional(),
-      officialTwitch: twitchLogin.optional(),
+      /** Uno o varios canales oficiales (texto o lista). */
+      officialTwitch: z
+        .union([twitchLogin, z.array(twitchLogin)])
+        .optional()
+        .transform((v) => (v === undefined ? [] : [v].flat())),
       accentColor: z
         .string()
         .regex(/^#[0-9a-fA-F]{6}$/, 'Usa un color hexadecimal como "#e8457c"')
@@ -74,6 +78,16 @@ export const configSchema = z
     participants: z.array(participant).min(1, 'Debe haber al menos un participante'),
   })
   .superRefine((cfg, ctx) => {
+    cfg.event.officialTwitch.forEach((login, i, all) => {
+      if (all.indexOf(login) !== i) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['event', 'officialTwitch', i],
+          message: `"${login}" está repetido`,
+        });
+      }
+    });
+
     if (cfg.event.endDate < cfg.event.startDate) {
       ctx.addIssue({
         code: 'custom',

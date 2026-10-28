@@ -1,5 +1,5 @@
 ---
-import { event, eventWindow, twitchUrl } from '../config';
+import { event, eventWindow, officialChannels, twitchUrl } from '../config';
 
 // Fechas a mediodía UTC para que el rango no se desplace de día al formatear.
 const dateRange = new Intl.DateTimeFormat('es-ES', {
@@ -15,19 +15,18 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
     {event.logo && <img class="hero__logo" src={event.logo} alt="" width="72" height="72" />}
     <div class="hero__text">
       {
-        event.officialTwitch && (
+        officialChannels.length > 0 && (
           <a
             class="official"
-            href={twitchUrl(event.officialTwitch)}
+            href={twitchUrl(officialChannels[0].login)}
             target="_blank"
             rel="noopener"
             data-official-banner
-            data-twitch={event.officialTwitch}
+            data-channels={JSON.stringify(officialChannels)}
+            aria-live="polite"
             hidden>
             <span class="official__label">En directo</span>
-            <span class="official__text">
-              Canal oficial<span data-official-title />
-            </span>
+            <span class="official__text" data-official-text />
           </a>
         )
       }
@@ -45,11 +44,11 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
       {event.description && <p class="hero__description">{event.description}</p>}
       <nav class="hero__links" aria-label="Enlaces del evento">
         {
-          event.officialTwitch && (
-            <a class="button button--primary" href={twitchUrl(event.officialTwitch)} target="_blank" rel="noopener">
-              Canal oficial en Twitch
+          officialChannels.map((c) => (
+            <a class="button button--primary" href={twitchUrl(c.login)} target="_blank" rel="noopener">
+              {officialChannels.length > 1 ? `Canal oficial · ${c.name}` : 'Canal oficial en Twitch'}
             </a>
-          )
+          ))
         }
         {
           event.links.map((l) => (
@@ -135,6 +134,22 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
     text-decoration: none;
   }
 
+  .official__text[data-swap] {
+    animation: official-in 0.3s ease-out;
+  }
+
+  @keyframes official-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .official__text[data-swap] {
+      animation: none;
+    }
+  }
 
   .official__label {
     flex: none;

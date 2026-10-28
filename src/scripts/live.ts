@@ -31,6 +31,11 @@ export function startLiveStatus(): void {
   let data: LiveResponse | null = null;
   let lastSuccess = 0;
   let timer: number | undefined;
+  let officialIndex = 0;
+  let officialTimer: number | undefined;
+
+  const officialChannels: { login: string; name: string }[] = JSON.parse(banner?.dataset.channels ?? '[]');
+  const OFFICIAL_ROTATE_MS = 5000;
 
   const isLive = (card: HTMLElement) => Boolean(data?.streams[card.dataset.twitch ?? '']);
 
@@ -82,12 +87,34 @@ export function startLiveStatus(): void {
 
     applyFilter();
 
-    if (banner) {
-      const official = data?.streams[banner.dataset.twitch ?? ''];
-      banner.hidden = !official;
-      const title = banner.querySelector('[data-official-title]');
-      if (title) title.textContent = official?.title ? ` · ${official.title}` : '';
+    renderOfficial();
+  }
+
+  // Si emiten varios canales oficiales a la vez, el aviso los va alternando.
+  function renderOfficial(rotate = false): void {
+    if (!banner) return;
+    const live = officialChannels.filter((c) => data?.streams[c.login]);
+    banner.hidden = live.length === 0;
+
+    window.clearTimeout(officialTimer);
+    if (live.length === 0) return;
+    if (rotate) officialIndex++;
+    const channel = live[officialIndex % live.length];
+    const stream = data!.streams[channel.login];
+
+    const text = banner.querySelector<HTMLElement>('[data-official-text]')!;
+    const label = `Canal oficial · ${channel.name}${stream.title ? ` · ${stream.title}` : ''}`;
+    if (text.textContent !== label) {
+      text.textContent = label;
+      if (rotate) {
+        text.removeAttribute('data-swap');
+        void text.offsetWidth; // Reinicia la animación de entrada.
+        text.setAttribute('data-swap', '');
+      }
     }
+    banner.setAttribute('href', `https://www.twitch.tv/${channel.login}`);
+
+    if (live.length > 1) officialTimer = window.setTimeout(() => renderOfficial(true), OFFICIAL_ROTATE_MS);
   }
 
   function applyFilter(): void {
