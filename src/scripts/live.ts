@@ -22,7 +22,7 @@ export function startLiveStatus(): void {
   const cards = [...grid.querySelectorAll<HTMLElement>('[data-participant]')];
   const baseOrder = new Map(cards.map((card, i) => [card, i]));
   const counter = document.querySelector<HTMLElement>('[data-live-count]');
-  const filter = document.querySelector<HTMLInputElement>('[data-live-filter]');
+  const filter = document.querySelector<HTMLButtonElement>('[data-live-filter]');
   const notice = document.querySelector<HTMLElement>('[data-live-notice]');
   const empty = document.querySelector<HTMLElement>('[data-live-empty]');
   const banner = document.querySelector<HTMLElement>('[data-official-banner]');
@@ -91,7 +91,7 @@ export function startLiveStatus(): void {
   }
 
   function applyFilter(): void {
-    const onlyLive = Boolean(filter?.checked);
+    const onlyLive = filter?.getAttribute('aria-pressed') === 'true';
     const liveCount = cards.filter(isLive).length;
 
     cards.forEach((card) => (card.hidden = onlyLive && !isLive(card)));
@@ -126,7 +126,10 @@ export function startLiveStatus(): void {
     if (!document.hidden) timer = window.setTimeout(refresh, intervalMs);
   }
 
-  filter?.addEventListener('change', applyFilter);
+  filter?.addEventListener('click', () => {
+    filter.setAttribute('aria-pressed', String(filter.getAttribute('aria-pressed') !== 'true'));
+    applyFilter();
+  });
 
   // Con la pestaña oculta no se consulta nada; al volver se actualiza si los datos han caducado.
   document.addEventListener('visibilitychange', () => {

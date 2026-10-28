@@ -16,10 +16,10 @@ import { event, sortedParticipants } from '../config';
           Participantes <span class="muted">({sortedParticipants.length})</span>
         </h2>
         <p class="toolbar__count" aria-live="polite" data-live-count hidden></p>
-        <label class="toggle">
-          <input type="checkbox" data-live-filter />
-          <span>Solo en directo</span>
-        </label>
+        <button type="button" class="toggle" aria-pressed="false" data-live-filter>
+          <span class="toggle__rec" aria-hidden="true"></span>
+          Solo en directo
+        </button>
       </div>
       <p class="notice" role="status" data-live-notice hidden></p>
 
@@ -65,14 +65,57 @@ import { event, sortedParticipants } from '../config';
     gap: 8px;
     align-items: center;
     margin-left: auto;
+    padding: 8px 14px;
+    border: 2px solid var(--accent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
     font-size: 0.9rem;
+    font-weight: 700;
     cursor: pointer;
+    transition:
+      background-color 0.15s,
+      color 0.15s;
   }
 
-  .toggle input {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--live);
+  .toggle:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+
+  .toggle[aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  /* Punto de grabación: late mientras el filtro está activo. */
+  .toggle__rec {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 30%, transparent);
+  }
+
+  .toggle[aria-pressed='true'] .toggle__rec {
+    animation: rec 1.2s ease-in-out infinite;
+  }
+
+  @keyframes rec {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toggle[aria-pressed='true'] .toggle__rec {
+      animation: none;
+    }
   }
 
   .notice {
