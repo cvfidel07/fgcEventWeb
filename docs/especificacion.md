@@ -9,7 +9,7 @@ Una web estática de una sola página que muestra, para un evento de 2XKO, qué 
 Objetivos de la v1:
 
 1. Ver de un vistazo quién está en directo (con título, viewers y miniatura) y quién no.
-2. Ver el stream de un participante sin salir de la web (embed de Twitch).
+2. Ir al canal de Twitch de un participante con un clic (enlace que abre twitch.tv en una pestaña nueva).
 3. Acceder a la actividad en X de cada participante.
 4. Consultar la info del evento: fechas, horario, formato, enlaces oficiales.
 5. Coste de operación cero o casi cero (ver [plan de despliegue](plan-despliegue.md)).
@@ -22,9 +22,10 @@ La v1 es solo lectura: muestra datos de Twitch y X, no publica nada ni requiere 
 | --- | --- |
 | Lista de participantes desde un archivo de config | Panel de administración o base de datos |
 | Estado en directo vía API de Twitch | Login de usuarios, chat propio, notificaciones push |
-| Embed del stream y del chat de Twitch | Brackets / resultados en vivo (start.gg) |
-| Enlaces a X y posts destacados (ver Arquitectura) | Lectura masiva de timelines de X por API de pago |
-| Sección de info del evento | Multi-evento o multi-idioma |
+| Enlace al canal de Twitch de cada participante | Reproductor o chat de Twitch embebido en la web |
+| Enlaces a X y posts destacados (ver Arquitectura) | Brackets / resultados en vivo (start.gg) |
+| Sección de info del evento | Lectura masiva de timelines de X por API de pago |
+| | Multi-evento o multi-idioma |
 
 ## Funcionalidades
 
@@ -33,10 +34,10 @@ La v1 es solo lectura: muestra datos de Twitch y X, no publica nada ni requiere 
 | F1 | Tarjetas de participantes | Nombre, avatar, personaje(s) principal(es), enlaces a Twitch y X. Orden: primero los que están en directo, luego el resto alfabéticamente. |
 | F2 | Estado en directo | Badge LIVE, título del stream, juego, viewers, tiempo en directo y miniatura. Se refresca cada 60 s sin recargar la página. |
 | F3 | Filtro "Solo en directo" | Conmutador para ocultar a quien no emite; contador "X de N en directo". |
-| F4 | Visor de stream | Al pulsar una tarjeta se abre el reproductor embebido de Twitch (y chat opcional). Opción de ver 2–4 streams a la vez (multistream) como mejora posterior. |
+| F4 | Enlace al canal | Botón "Ver en Twitch" en cada tarjeta que abre `twitch.tv/<canal>` en una pestaña nueva. Destacado si el participante está en directo. |
 | F5 | Actividad en X | Por participante: enlace al perfil y, si se configura, posts destacados embebidos. Ver Arquitectura para las opciones. |
 | F6 | Info del evento | Nombre, fechas, sede u online, horario por día, formato, enlaces (bracket, reglamento, canal oficial). Todo desde la config. |
-| F7 | Canal oficial destacado | Si el canal del evento está en directo, aparece arriba como cabecera. |
+| F7 | Canal oficial destacado | Si el canal del evento está en directo, aparece arriba un banner "EN DIRECTO" con enlace a su canal. |
 
 ## Archivo de configuración
 
@@ -85,7 +86,7 @@ flowchart LR
     Nav["Navegador<br/>Rejilla de participantes<br/>refresca cada 60 s"] -- carga --> Hosting
     Nav -- cada 60 s --> Fn["Función /api/live<br/>token de app + caché 60 s"]
     Fn --> Helix["API Helix de Twitch<br/>Get Streams + Get Users"]
-    Nav -- directo, sin backend --> Player["Reproductor de Twitch<br/>iframe con chat opcional"]
+    Nav -- enlace, pestaña nueva --> TwitchTv["twitch.tv/canal<br/>el stream se ve en Twitch"]
     Nav -- directo, sin backend --> XEmb["Posts de X embebidos<br/>solo los de featuredPosts"]
 ```
 
@@ -98,7 +99,7 @@ El navegador nunca ve credenciales, y la caché de 60 s hace que cualquier núme
 - Token de aplicación (client credentials) con el Client ID y Secret de una app registrada en dev.twitch.tv. Gratis.
 - `GET /helix/streams` con hasta 100 `user_login` por llamada: devuelve solo quien está en directo (título, juego, viewers, inicio, miniatura).
 - `GET /helix/users` para avatares, con caché larga (cambian poco).
-- El reproductor se embebe con el iframe oficial, que exige el dominio de la web en `parent`.
+- Los streams no se reproducen en la web: cada tarjeta enlaza al canal en twitch.tv.
 
 **X** ([precios de la API](https://docs.x.com/x-api/getting-started/pricing)):
 
@@ -110,7 +111,7 @@ El navegador nunca ve credenciales, y la caché de 60 s hace que cualquier núme
 
 Una sola página con tres zonas, de arriba abajo:
 
-1. **Cabecera del evento**: nombre, fechas, cuenta atrás o "EN CURSO", enlaces; si el canal oficial emite, su reproductor ocupa la cabecera.
+1. **Cabecera del evento**: nombre, fechas, cuenta atrás o "EN CURSO", enlaces; si el canal oficial emite, un banner con enlace a su canal.
 2. **Rejilla de participantes**: tarjetas F1–F3; en directo arriba con borde destacado.
 3. **Info del evento**: horario por día (convertido a la zona horaria del visitante), formato y enlaces.
 
@@ -118,7 +119,8 @@ Comportamiento:
 
 - Refresco del estado cada 60 s; si la pestaña está oculta se pausa.
 - Si la llamada a Twitch falla, se muestra el último estado conocido con aviso "actualizado hace N min".
-- Mobile-first: 1 columna en móvil, 2–4 en escritorio; el visor de stream abre a pantalla completa en móvil.
+- Mobile-first: 1 columna en móvil, 2–4 en escritorio; en móvil el enlace abre la app de Twitch si está instalada.
+- Uso esperado: visitas cortas para ver quién emite y saltar a Twitch, no sesiones largas en la web.
 - Tema oscuro por defecto (encaja con la estética de streaming); colores y logo del evento configurables.
 
 ## Riesgos y decisiones abiertas
@@ -131,19 +133,17 @@ La decisión que más condiciona coste y alcance es cómo mostrar X (D1).
 | D2 | Framework | Astro (estático, poco JS) · Vite + React · HTML/JS sin framework | Astro + un componente interactivo para la rejilla |
 | D3 | Formato de config | JSON (validable) · YAML (más legible) | JSON con esquema |
 | D4 | Idioma de la web | Español · Inglés · ambos | Pendiente |
-| R1 | Twitch exige el dominio en el parámetro `parent` del embed | Configurarlo por entorno (local, preview, producción) | Variable de entorno |
-| R2 | Picos de visitas durante el evento | Cachear la respuesta de Twitch 30–60 s en el edge | Caché en la función |
-| R3 | La API o precios de X cambian sin aviso | Diseñar X como módulo opcional | Opción A no depende de la API |
+| R1 | Picos de visitas durante el evento (p. ej. al anunciar el Top 8) | Cachear la respuesta de Twitch 30–60 s en el edge | Caché en la función |
+| R2 | La API o precios de X cambian sin aviso | Diseñar X como módulo opcional | Opción A no depende de la API |
 
 ## Plan de implementación y aprobación
 
 La implementación empieza cuando D1–D4 estén decididas y este documento aprobado. Cada fase termina con una demo desplegada en preview.
 
 1. **Base**: proyecto Astro, esquema y carga de `event.config.json`, cabecera e info del evento con datos de ejemplo.
-2. **Twitch**: función `/api/live` (token, consulta, caché), tarjetas con estado en directo, refresco cada 60 s, orden y filtro.
-3. **Visor**: embed de Twitch con `parent` por entorno, chat opcional, vista móvil.
-4. **X**: enlaces a perfiles y posts destacados embebidos (opción A de D1).
-5. **Pulido y despliegue**: estilos del evento, accesibilidad básica, dominio, publicación en producción (ver plan de despliegue).
+2. **Twitch**: función `/api/live` (token, consulta, caché), tarjetas con estado en directo y enlace al canal, refresco cada 60 s, orden y filtro.
+3. **X**: enlaces a perfiles y posts destacados embebidos (opción A de D1).
+4. **Pulido y despliegue**: estilos del evento, accesibilidad básica, dominio, publicación en producción (ver plan de despliegue).
 
 Criterios de aceptación de la v1:
 

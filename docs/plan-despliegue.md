@@ -13,15 +13,17 @@ Lo que hay que alojar:
 - **Build automático** al hacer push al repo (cambios en `event.config.json`).
 - **Dominio**: el subdominio gratuito del hosting, o uno propio.
 
-El dato que decide el plan es el número de peticiones a la función: cada visitante con la web abierta hace 1 petición por minuto.
+El dato que decide el plan es el número de peticiones a la función. Como el stream se ve en Twitch y no en la web, las visitas son cortas: el visitante mira quién emite y salta al canal. Cada visita hace 1 petición al cargar y 1 más por minuto mientras la pestaña esté visible.
 
-| Escenario | Visitantes simultáneos | Horas de emisión al día | Peticiones/día a `/api/live` |
+| Escenario | Visitas al día | Peticiones por visita (≈ 3 min) | Peticiones/día a `/api/live` |
 | --- | --- | --- | --- |
-| Pequeño | 50 | 8 | 24.000 |
-| Medio | 200 | 8 | 96.000 |
-| Grande | 500 | 10 | 300.000 |
+| Pequeño | 500 | 4 | 2.000 |
+| Medio | 5.000 | 4 | 20.000 |
+| Grande | 20.000 | 4 | 80.000 |
 
-Cálculo: visitantes × 60 peticiones/hora × horas. Son estimaciones; la cifra real de visitantes es una pregunta abierta.
+Cálculo: visitas × (1 + minutos de visita). La duración de 3 min y las cifras de visitas son supuestos; la cifra real es una pregunta abierta. Con este uso, el límite gratuito de 100.000/día da para unas 25.000 visitas diarias.
+
+El límite que puede notarse antes es el de 1.000 peticiones por minuto, en un pico concreto (p. ej. al anunciar el Top 8 en X). Si se supera, esos visitantes ven el último estado conocido en lugar de un error.
 
 ## Opciones de hosting
 
@@ -54,20 +56,20 @@ Con 20 participantes y 10 posts al día cada uno salen 200 posts, 1 USD/día: un
 
 ## Recomendación y coste total
 
-Recomiendo Cloudflare Pages en plan gratuito: coste 0 USD hasta unos 200 visitantes simultáneos durante 8 h al día.
+Recomiendo Cloudflare Pages en plan gratuito: coste 0 USD hasta unas 25.000 visitas al día, muy por encima de lo esperable para un evento de comunidad.
 
-Para no pasar de 100.000 peticiones/día:
+Medidas para quedar holgadamente dentro del límite:
 
-- El navegador solo consulta `/api/live` con la pestaña visible.
-- El intervalo se lee de la config: 60 s por defecto, 120 s si se espera mucho público (duplica la capacidad a ~400 simultáneos).
+- El navegador solo consulta `/api/live` con la pestaña visible; al saltar a Twitch deja de consultar.
+- El intervalo de refresco se lee de la config (60 s por defecto).
 - Si la función falla por límite, la web sigue cargando y muestra el último estado conocido.
-- Si se espera más público, se activa Workers Paid (5 USD) solo el mes del evento.
+- Workers Paid (5 USD) solo haría falta si se esperan más de ~25.000 visitas en un día.
 
 | Configuración | Coste |
 | --- | --- |
 | Cloudflare Pages gratis + subdominio `*.pages.dev` + X opción A | 0 USD |
 | + dominio propio (p. ej. `.com`) | unos 10–15 USD/año (precio aproximado, depende del registrador) |
-| + Workers Paid durante el mes del evento | 5 USD |
+| + Workers Paid durante el mes del evento (poco probable que haga falta) | 5 USD |
 | + X opción B (20 participantes, fin de semana) | unos 2–3 USD, cubiertos por el crédito promocional de 20 USD |
 
 ## Pasos de despliegue
@@ -78,15 +80,14 @@ Todo el flujo cabe en un push: Cloudflare construye y publica cada commit a `mai
 2. Subir el repo a GitHub (privado o público; la config no contiene secretos).
 3. Crear el proyecto en Cloudflare Pages conectado al repo: build `npm run build`, salida `dist/`.
 4. Añadir los secretos `TWITCH_CLIENT_ID` y `TWITCH_CLIENT_SECRET` como variables cifradas del proyecto, nunca en el repo.
-5. Añadir `PUBLIC_SITE_DOMAINS` con los dominios para el parámetro `parent` del embed de Twitch (pages.dev, previews y dominio propio).
-6. Opcional: conectar el dominio propio en Pages; Cloudflare emite el certificado HTTPS.
-7. Durante el evento, revisar el panel de métricas de Workers para ver si se acerca al límite diario.
+5. Opcional: conectar el dominio propio en Pages; Cloudflare emite el certificado HTTPS.
+6. Durante el evento, revisar el panel de métricas de Workers para ver si se acerca al límite diario.
 
 CI: el build valida `event.config.json` contra su esquema; si falla, Cloudflare no publica y la versión anterior sigue en línea.
 
 ## Preguntas abiertas
 
-- [ ] ¿Cuántos visitantes simultáneos esperáis en el pico (Top 8)? Decide si basta el plan gratuito.
+- [ ] ¿Cuántas visitas al día esperáis en el día de más público? Con menos de ~25.000 basta el plan gratuito.
 - [ ] ¿Cuántos participantes habrá y cuántos días dura el evento?
 - [ ] ¿Dominio propio o vale `*.pages.dev`?
 - [ ] ¿X opción A (gratis) o B (unos pocos USD)? Decisión D1 de la [especificación](especificacion.md).
