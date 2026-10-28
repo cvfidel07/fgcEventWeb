@@ -62,6 +62,8 @@ export const configSchema = z
         .regex(/^#[0-9a-fA-F]{6}$/, 'Usa un color hexadecimal como "#e8457c"')
         .optional(),
       logo: z.string().optional(),
+      /** Cada cuántos segundos consulta el navegador quién está en directo. */
+      refreshSeconds: z.number().int().min(30).max(600).default(60),
       links: z.array(link).default([]),
       schedule: z.array(scheduleItem).default([]),
     }),

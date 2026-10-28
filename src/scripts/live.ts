@@ -1,0 +1,142 @@
+import type { LiveResponse, LiveStream } from '../lib/live-types';
+
+const viewersFmt = new Intl.NumberFormat('es-ES');
+
+function duration(ms: number): string {
+  const min = Math.max(0, Math.floor(ms / 60_000));
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return h > 0 ? `${h} h ${m} min` : `${m} min`;
+}
+
+function streamMeta(s: LiveStream): string {
+  const viewers = `${viewersFmt.format(s.viewers)} ${s.viewers === 1 ? 'espectador' : 'espectadores'}`;
+  const uptime = duration(Date.now() - Date.parse(s.startedAt));
+  return [s.game, viewers, uptime].filter(Boolean).join(' · ');
+}
+
+export function startLiveStatus(): void {
+  const grid = document.querySelector<HTMLElement>('[data-grid]');
+  if (!grid) return;
+
+  const cards = [...grid.querySelectorAll<HTMLElement>('[data-participant]')];
+  const baseOrder = new Map(cards.map((card, i) => [card, i]));
+  const counter = document.querySelector<HTMLElement>('[data-live-count]');
+  const filter = document.querySelector<HTMLInputElement>('[data-live-filter]');
+  const notice = document.querySelector<HTMLElement>('[data-live-notice]');
+  const empty = document.querySelector<HTMLElement>('[data-live-empty]');
+  const banner = document.querySelector<HTMLElement>('[data-official-banner]');
+  const intervalMs = Number(grid.dataset.refresh || 60) * 1000;
+
+  let data: LiveResponse | null = null;
+  let lastSuccess = 0;
+  let timer: number | undefined;
+
+  const isLive = (card: HTMLElement) => Boolean(data?.streams[card.dataset.twitch ?? '']);
+
+  function renderCard(card: HTMLElement): void {
+    const login = card.dataset.twitch ?? '';
+    const stream = data?.streams[login];
+
+    card.toggleAttribute('data-live', Boolean(stream));
+    card.querySelector<HTMLElement>('[data-live-badge]')!.hidden = !stream;
+
+    const info = card.querySelector<HTMLElement>('[data-live-info]')!;
+    info.hidden = !stream;
+    if (stream) {
+      const thumb = info.querySelector<HTMLImageElement>('[data-live-thumb]')!;
+      // Twitch regenera la miniatura cada pocos minutos; el parámetro evita la versión cacheada.
+      const src = `${stream.thumbnail}?t=${Math.floor(Date.parse(data!.updatedAt) / 300_000)}`;
+      if (thumb.getAttribute('src') !== src) thumb.src = src;
+      info.querySelector('[data-live-title]')!.textContent = stream.title;
+      info.querySelector('[data-live-meta]')!.textContent = streamMeta(stream);
+    }
+
+    // Solo se sustituyen las iniciales: un avatar puesto en la config tiene prioridad.
+    const slot = card.querySelector<HTMLElement>('[data-avatar-slot]');
+    const avatar = data?.avatars[login];
+    if (slot && avatar) {
+      const img = document.createElement('img');
+      img.className = 'card__avatar';
+      img.src = avatar;
+      img.alt = '';
+      img.width = img.height = 56;
+      // Las clases con scope de Astro dependen de este atributo.
+      for (const attr of slot.getAttributeNames()) {
+        if (attr.startsWith('data-astro-cid')) img.setAttribute(attr, '');
+      }
+      slot.replaceWith(img);
+    }
+  }
+
+  function render(): void {
+    cards.forEach(renderCard);
+
+    // En directo primero; dentro de cada grupo se mantiene el orden alfabético.
+    const sorted = [...cards].sort(
+      (a, b) => Number(isLive(b)) - Number(isLive(a)) || baseOrder.get(a)! - baseOrder.get(b)!,
+    );
+    const current = [...grid!.children];
+    if (sorted.some((card, i) => current[i] !== card)) grid!.append(...sorted);
+
+    applyFilter();
+
+    if (banner) {
+      const official = data?.streams[banner.dataset.twitch ?? ''];
+      banner.hidden = !official;
+      const title = banner.querySelector('[data-official-title]');
+      if (title) title.textContent = official?.title ? ` · ${official.title}` : '';
+    }
+  }
+
+  function applyFilter(): void {
+    const onlyLive = Boolean(filter?.checked);
+    const liveCount = cards.filter(isLive).length;
+
+    cards.forEach((card) => (card.hidden = onlyLive && !isLive(card)));
+    if (empty) empty.hidden = !(onlyLive && liveCount === 0);
+    if (counter && data) {
+      counter.textContent = `${liveCount} de ${cards.length} en directo`;
+      counter.hidden = false;
+    }
+  }
+
+  function showNotice(failed: boolean): void {
+    if (!notice) return;
+    notice.hidden = !failed;
+    if (!failed) return;
+    notice.textContent = lastSuccess
+      ? `No se ha podido actualizar el estado de Twitch. Datos de hace ${duration(Date.now() - lastSuccess)}.`
+      : 'No se ha podido comprobar quién está en directo. Se volverá a intentar en breve.';
+  }
+
+  async function refresh(): Promise<void> {
+    window.clearTimeout(timer);
+    try {
+      const res = await fetch('/api/live', { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      data = (await res.json()) as LiveResponse;
+      lastSuccess = Date.now();
+      showNotice(false);
+    } catch {
+      showNotice(true);
+    }
+    render();
+    if (!document.hidden) timer = window.setTimeout(refresh, intervalMs);
+  }
+
+  filter?.addEventListener('change', applyFilter);
+
+  // Con la pestaña oculta no se consulta nada; al volver se actualiza si los datos han caducado.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      window.clearTimeout(timer);
+    } else if (Date.now() - lastSuccess >= intervalMs) {
+      refresh();
+    } else {
+      timer = window.setTimeout(refresh, intervalMs - (Date.now() - lastSuccess));
+    }
+  });
+
+  refresh();
+}

@@ -30,7 +30,17 @@ Requiere Node 22.23 o superior.
 
 ```sh
 npm install
-npm run dev      # servidor local en http://localhost:4321
-npm run build    # genera dist/ y valida la config
-npm run check    # comprobación de tipos
+npm run dev        # solo la web, en http://localhost:4321 (sin estado en directo)
+npm run dev:full   # web + función /api/live, en http://localhost:8788
+npm run build      # genera dist/ y valida la config
+npm run check      # comprobación de tipos (web y función)
 ```
+
+El estado en directo lo da la función [functions/api/live.ts](functions/api/live.ts) (Cloudflare Pages Functions), que consulta la API de Twitch. Para `npm run dev:full` hace falta un archivo `.dev.vars` en la raíz, que no se sube al repo:
+
+```
+TWITCH_CLIENT_ID=...
+TWITCH_CLIENT_SECRET=...
+```
+
+En la config, `event.refreshSeconds` (por defecto 60) controla cada cuánto consulta el navegador.

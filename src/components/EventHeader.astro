@@ -14,6 +14,23 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
   <div class="container hero__inner">
     {event.logo && <img class="hero__logo" src={event.logo} alt="" width="72" height="72" />}
     <div class="hero__text">
+      {
+        event.officialTwitch && (
+          <a
+            class="official"
+            href={twitchUrl(event.officialTwitch)}
+            target="_blank"
+            rel="noopener"
+            data-official-banner
+            data-twitch={event.officialTwitch}
+            hidden>
+            <span class="official__label">En directo</span>
+            <span class="official__text">
+              Canal oficial<span data-official-title />
+            </span>
+          </a>
+        )
+      }
       <p class="hero__meta">
         <span>{dateRange}</span>
         <span aria-hidden="true">·</span>
@@ -104,6 +121,38 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
 
   .hero__text {
     min-width: 0;
+  }
+
+  .official {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    max-width: 100%;
+    margin-bottom: 16px;
+    padding: 8px 14px;
+    border: 1px solid var(--live);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--live) 14%, var(--surface));
+    text-decoration: none;
+  }
+
+
+  .official__label {
+    flex: none;
+    padding: 1px 8px;
+    border-radius: 4px;
+    background: var(--live);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .official__text {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .hero__meta {

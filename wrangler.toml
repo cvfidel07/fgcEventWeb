@@ -1,0 +1,5 @@
+# Proyecto de Cloudflare Pages: web estática (dist/) + funciones en functions/.
+# Las credenciales de Twitch van en .dev.vars (local) y como secretos del proyecto (producción).
+name = "fgc-event-web"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-10-01"
