@@ -21,7 +21,7 @@
     ]
   },
   "participants": [
-    { "id": "1", "name": "cvfidel", "twitch": "Cvfidel", "x": "cvfidel24", "champions": ["Jinx", "Illaoi"] },
+    { "id": "1", "name": "cvfidel", "twitch": "Cvfidel", "x": "cvfidel24" },
     { "id": "2", "name": "Pikete", "twitch": "PiketeFGC", "x": "PiketeFGC" },
     { "id": "3", "name": "Gael", "twitch": "vgael" },
     { "id": "4", "name": "Shanks", "twitch": "shanksfgc", "x": "shanksfgc" },
