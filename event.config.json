@@ -1,18 +1,17 @@
 {
   "event": {
-    "name": "2XKO Community Cup",
-    "description": "Torneo online de la comunidad hispana de 2XKO. Dos semanas de pools, liguilla y Top 8 en directo.",
-    "startDate": "2026-12-01",
-    "endDate": "2026-12-14",
+    "name": "La Perrera 2XKO",
+    "description": "Evento de comunidad",
+    "startDate": "2026-10-26",
+    "endDate": "2026-11-08",
     "timezone": "Europe/Madrid",
     "location": "Online",
-    "format": "Duos 2v2, doble eliminación. Pools durante la primera semana, liguilla la segunda y Top 8 el último día.",
+    "format": "Ladder y torneo final",
     "officialTwitch": "ejemplo_oficial",
     "accentColor": "#e8457c",
     "links": [
-      { "label": "Bracket", "url": "https://start.gg/" },
-      { "label": "Reglamento", "url": "https://example.com/reglamento" },
-      { "label": "Discord", "url": "https://discord.com/" }
+      { "label": "Ladder", "url": "https://www.start.gg/tournament/ladder-de-la-perrera/details" },
+      { "label": "Discord", "url": "https://discord.com/channels/1070121119841009805/1521454953590165504" }
     ],
     "schedule": [
       { "date": "2026-12-01", "time": "18:00", "title": "Ceremonia de apertura" },
@@ -25,7 +24,7 @@
     ]
   },
   "participants": [
-    { "id": "ejemplo-uno", "name": "Ejemplo Uno", "twitch": "ejemplo_uno", "x": "ejemplo_uno", "champions": ["Ahri", "Yasuo"] },
+    { "id": "1", "name": "cvfidel", "twitch": "Cvfidel", "x": "cvfidel24", "champions": ["Jinx", "Illaoi"] },
     { "id": "ejemplo-dos", "name": "Ejemplo Dos", "twitch": "ejemplo_dos", "x": "ejemplo_dos", "champions": ["Darius", "Illaoi"] },
     { "id": "ejemplo-tres", "name": "Ejemplo Tres", "twitch": "ejemplo_tres", "champions": ["Ekko"] },
     { "id": "ejemplo-cuatro", "name": "Ejemplo Cuatro", "twitch": "ejemplo_cuatro", "x": "ejemplo_cuatro", "champions": ["Jinx", "Vi"] },
