@@ -51,7 +51,7 @@ Twitch es gratis. X cobra por cada post leído; por eso la lectura automática d
 | --- | --- | --- | --- |
 | [Twitch Helix](https://dev.twitch.tv/docs/api/reference/#get-streams) | Gratis con app registrada | 0 USD | Basta con Client ID + Secret; con la caché de 60 s hacemos ~1.440 llamadas/día |
 | [X API](https://docs.x.com/x-api/getting-started/pricing) | Pago por uso con créditos prepagados | 0,005 USD por post leído; 0,010 USD por lookup de usuario | Un post ya cobrado no se vuelve a cobrar dentro del mismo día UTC; límite de 3 M posts/mes; X regala 20 USD de crédito tras la primera compra |
-| Embeds de posts de X (opción A) | Widget oficial | 0 USD | Sin credenciales; solo los posts que pongamos en la config |
+| Enlace al perfil de X (v1) | Enlace normal | 0 USD | Sin API, sin credenciales ni scripts de X |
 
 Estimación de la opción B, como referencia para cuando se plantee la funcionalidad futura (solo posts nuevos de cada participante):
 
