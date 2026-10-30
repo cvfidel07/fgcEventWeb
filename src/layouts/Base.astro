@@ -19,6 +19,8 @@ const { title, description, accentColor } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <meta name="theme-color" content="#0a0d0b" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body style={accentColor ? `--accent: ${accentColor}` : undefined}>
     <slot />
