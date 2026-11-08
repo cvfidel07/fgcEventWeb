@@ -38,10 +38,19 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
           data-event-status
           data-start={eventWindow.start.toISOString()}
           data-end={eventWindow.end.toISOString()}
+          data-closed={event.closed ? '' : undefined}
           hidden></span>
       </p>
       <h1 class="hero__title display">{event.name}</h1>
       {event.description && <p class="hero__description">{event.description}</p>}
+      {
+        event.closed && (
+          <div class="closed">
+            <p class="closed__title display">Evento finalizado</p>
+            <p class="closed__text">{event.closedMessage}</p>
+          </div>
+        )
+      }
       <nav class="hero__links" aria-label="Enlaces del evento">
         {
           officialChannels.map((c) => (
@@ -81,15 +90,15 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
 
     const render = () => {
       const now = Date.now();
-      if (now < start) {
-        el.textContent = `Empieza en ${remaining(start - now)}`;
-        el.dataset.state = 'upcoming';
-      } else if (now < end) {
-        el.textContent = 'En curso';
-        el.dataset.state = 'live';
-      } else {
+      if (el.dataset.closed !== undefined || now >= end) {
         el.textContent = 'Finalizado';
         el.dataset.state = 'ended';
+      } else if (now < start) {
+        el.textContent = `Empieza en ${remaining(start - now)}`;
+        el.dataset.state = 'upcoming';
+      } else {
+        el.textContent = 'En curso';
+        el.dataset.state = 'live';
       }
       el.hidden = false;
     };
@@ -167,6 +176,28 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* Cierre del evento: mismo rótulo del cartel, en verde sobre un recuadro con borde. */
+  .closed {
+    max-width: 640px;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    border: 2px solid var(--accent);
+    border-left-width: 6px;
+    border-radius: var(--radius);
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+  }
+
+  .closed__title {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: clamp(1.25rem, 4vw, 1.75rem);
+    line-height: 1.1;
+  }
+
+  .closed__text {
+    margin: 0;
   }
 
   .hero__meta {

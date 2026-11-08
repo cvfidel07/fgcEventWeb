@@ -7,6 +7,8 @@
     "timezone": "Europe/Madrid",
     "location": "Online",
     "format": "Ladder y torneo final",
+    "closed": true,
+    "closedMessage": "Nos vemos en el próximo evento de la FGC",
     "officialTwitch": ["FT_Axore", "llmlx"],
     "accentColor": "#bcf254",
     "links": [

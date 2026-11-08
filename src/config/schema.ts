@@ -61,6 +61,9 @@ export const configSchema = z
       location: z.string().min(1),
       format: z.string().optional(),
       /** Uno o varios canales oficiales (texto o lista). */
+      /** Marca el evento como terminado: la cabecera muestra el cierre en lugar del calendario. */
+      closed: z.boolean().default(false),
+      closedMessage: z.string().min(1).default('¡Gracias a todos por participar! Nos vemos en el próximo evento.'),
       officialTwitch: z
         .union([twitchLogin, z.array(twitchLogin)])
         .optional()
