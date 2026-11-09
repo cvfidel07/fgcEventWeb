@@ -8,9 +8,11 @@ interface Props {
   description?: string;
   /** Colores de la página (los de su juego); sin él, los de la web. */
   theme?: Theme;
+  /** Aviso legal del juego de la página, además del general. */
+  legal?: string;
 }
 
-const { title, description, theme = {} } = Astro.props;
+const { title, description, theme = {}, legal } = Astro.props;
 
 const { scheme, ...colors } = theme;
 
@@ -44,7 +46,10 @@ const style = [
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body style={style || undefined} data-scheme={scheme}>
-    <slot />
+    <!-- Ocupa al menos toda la pantalla: el pie siempre queda por debajo, aunque no haya contenido. -->
+    <div class="page">
+      <slot />
+    </div>
 
     <footer class="footer">
       <div class="container">
@@ -52,11 +57,7 @@ const style = [
           FGC Spain Live es una web hecha por y para la comunidad, sin relación oficial con los desarrolladores ni
           editores de los juegos. Los nombres y logotipos de los juegos son marcas de sus respectivos propietarios.
         </p>
-        <p>
-          FGC Spain Live no está respaldada por Riot Games y no refleja las opiniones de Riot Games ni de nadie
-          implicado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas sus propiedades
-          asociadas son marcas comerciales o marcas registradas de Riot Games, Inc.
-        </p>
+        {legal && <p>{legal}</p>}
         <p>Datos de los directos: Twitch.</p>
       </div>
     </footer>

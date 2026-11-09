@@ -9,15 +9,30 @@ interface Props {
    * Las páginas de evento lo desactivan porque su cabecera ya tiene el suyo.
    */
   bodyGlow?: boolean;
+  /** Imagen de la cabecera para pestañas que no son un juego (p. ej. "Otros"). */
+  header?: {
+    image?: string;
+    imageOpacity?: number;
+    /** Ancho CSS de la imagen (por defecto el de los logos). */
+    imageWidth?: string;
+    /** En lugar de imagen, el punto rojo de "en directo", parpadeando. */
+    rec?: boolean;
+  };
 }
 
-const { active, bodyGlow = true } = Astro.props;
+const { active, bodyGlow = true, header: pageHeader } = Astro.props;
 
-// En la pestaña de un juego, la cabecera lleva su degradado y su imagen de fondo.
+// En la pestaña de un juego (o con una cabecera propia), la cabecera lleva degradado e imagen de fondo.
 const game = games.find((g) => g.id === active);
-const art = game?.headerImage;
+const header = pageHeader ?? (game?.headerImage ? { image: game.headerImage, imageOpacity: game.headerImageOpacity } : undefined);
+const themed = Boolean(game || pageHeader);
+const art = header?.image;
 const artStyle = art
-  ? [`--site-art: url("${art}")`, game?.headerImageOpacity !== undefined && `--site-art-opacity: ${game.headerImageOpacity}`]
+  ? [
+      `--site-art: url("${art}")`,
+      header?.imageOpacity !== undefined && `--site-art-opacity: ${header.imageOpacity}`,
+      header && 'imageWidth' in header && header.imageWidth && `--site-art-width: ${header.imageWidth}`,
+    ]
       .filter(Boolean)
       .join('; ')
   : undefined;
@@ -29,17 +44,18 @@ const tabs = [
 ];
 ---
 
-<header class="site" data-tab={active} data-game={game ? '' : undefined} style={artStyle}>
+<header class="site" data-tab={active} data-game={themed ? '' : undefined} style={artStyle}>
   <!-- Fondo (degradado e imagen): se alarga por debajo de las pestañas para que todo sea una pieza. -->
   <div class="site__bg" aria-hidden="true" />
   {art && <div class="site__art" aria-hidden="true" />}
+  {header && 'rec' in header && header.rec && <div class="site__rec" aria-hidden="true" />}
   <div class="container site__head">
     <a class="site__brand display" href="/">FGC Spain Live</a>
     <slot />
   </div>
 </header>
 
-{game && bodyGlow && <div class="page-glow" aria-hidden="true" />}
+{themed && bodyGlow && <div class="page-glow" aria-hidden="true" />}
 
 <nav class="tabs" aria-label="Secciones" data-tab={active}>
   <ul class="tabs__list">
@@ -149,8 +165,56 @@ const tabs = [
    * si son más altas, se recortan por arriba y por abajo.
    */
   .site__art {
-    background: var(--site-art) right 16px center / min(440px, 70vw) auto no-repeat;
+    background: var(--site-art) right 16px center / var(--site-art-width, min(440px, 70vw)) auto no-repeat;
     opacity: var(--site-art-opacity, 0.22);
+  }
+
+  /*
+   * Punto de "en directo" en grande, en el sitio del logo de los juegos. Ocupa la cabecera con
+   * las pestañas y es más alto que ellas, así que se corta por arriba y por abajo; las pestañas
+   * desenfocan su parte inferior. Algo desaturado para no deslumbrar.
+   */
+  .site__rec {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 calc(-1 * var(--tabs-height));
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .site__rec::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: max(32px, 6vw);
+    width: 160px;
+    height: 160px;
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow:
+      0 0 0 14px color-mix(in srgb, var(--live) 25%, transparent),
+      0 0 60px color-mix(in srgb, var(--live) 60%, transparent);
+    filter: saturate(0.6);
+    transform: translateY(-50%);
+    animation: site-rec 7.4s ease-in-out infinite;
+  }
+
+  /* 5 s encendido del todo y luego un parpadeo de 2,4 s (ciclo de 7,4 s). */
+  @keyframes site-rec {
+    0%,
+    67.6% {
+      opacity: 1;
+    }
+
+    83.8% {
+      opacity: 0.35;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site__rec::before {
+      animation: none;
+    }
   }
 
   .site__head {

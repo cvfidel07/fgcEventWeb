@@ -24,6 +24,7 @@ config/
 | `name` | Sí | `"Street Fighter 6"` |
 | `headerImage` | No | `"/logos/2xko.png"` (imagen de fondo de la cabecera, desde `public/`) |
 | `headerImageOpacity` | No | `0.5` (opacidad de esa imagen, de 0 a 1; por defecto 0.22) |
+| `legal` | No | Aviso legal que pide su editora (p. ej. el de Riot para 2XKO); sale al pie de su pestaña y sus eventos |
 | `order` | No | `2` (posición en las pestañas; sin él, va al final por nombre) |
 | `twitchCategories` | Sí | `["55453844"]` (ids de categoría de Twitch) |
 

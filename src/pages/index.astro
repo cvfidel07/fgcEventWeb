@@ -3,10 +3,24 @@ import Base from '../layouts/Base.astro';
 import SiteNav from '../components/SiteNav.astro';
 import LiveGrid from '../components/LiveGrid.astro';
 import { streamerCards } from '../config';
+
+// "Todos": negro con el rojo de "en directo" y acentos en el morado de Twitch (como el botón "Ver en Twitch").
+const header = { rec: true };
+const theme = {
+  accent: '#9146ff',
+  accentInk: '#ffffff',
+  glowLeft: '#eb0400',
+  bg: '#0a0a0a',
+  surface: '#141414',
+  surface2: '#1c1c1c',
+  border: '#2a2a2a',
+  text: '#f2f2f2',
+  textMuted: '#a3a3a3',
+};
 ---
 
-<Base title="FGC Spain Live" description="Quién está en directo en la FGC española">
-  <SiteNav active="todos" />
+<Base title="FGC Spain Live" description="Quién está en directo en la FGC española" theme={theme}>
+  <SiteNav active="todos" header={header} />
 
   <main>
     <LiveGrid

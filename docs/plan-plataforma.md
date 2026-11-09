@@ -160,7 +160,7 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 
 **Hecho:** campo `theme` en cada juego (colores que sustituyen a los de la web; los que falten toman el valor por defecto), tema del juego en sus pestañas y en sus eventos (con prioridad para el `accentColor` del evento), campo `icon` para el logo de cada pestaña, `headerImage` para el fondo de la cabecera y aviso legal en el pie de todas las páginas.
 
-**Juegos con tema y logo de cabecera:**
+**Pestañas con tema y logo de cabecera** (los colores de "Todos" y "Otros" están en sus propias páginas, no en `config/games`):
 
 | Juego | Logo (`headerImage`) | Colores |
 | --- | --- | --- |
@@ -169,8 +169,11 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 | Guilty Gear Strive | `/logos/ggst.png` | Marrón casi negro `#161110` (de la carátula de Steam), acentos en blanco y resplandor rojo oscuro `#7a0a10` |
 | Marvel Tōkon | `/logos/tokon.webp` (opacidad 0.7) | Tema claro: fondo crema `#dfd7cb`, acento azul `#1a74b0`, degradado rojo `#db1e24` a la izquierda (`glowLeft`) |
 | Tekken 8 | `/logos/tekken8.png` (letras negras pasadas a blanco azulado) | Azul marino casi negro `#050b16`, acento rosa del "8" `#d43d5d`, fuego `#f0532b` a la izquierda y halo azul `#4f7fc0` a la derecha |
+| Avatar Legends | `/logos/avatar-legends.webp` | Fondo de fuego oscuro `#2a1607`, azul `#5aa8ff` a la izquierda, fuego `#e89c2c` a la derecha y acento azul cielo `#76c8f4` (de la carátula) |
+| Todos (no es juego) | Punto rojo de "en directo" (CSS), 5 s encendido y un parpadeo | Fondo negro, rojo de directo a la izquierda y acento morado de Twitch `#9146ff` |
+| Otros (no es juego) | `/logos/otros.webp` (máquina recreativa, 180 px) | Morado `#7b32c8` a la izquierda, negro a la derecha y acento rosa `#f02b85` |
 
-**Pendiente de material o decisiones:** colores y logos de Marvel Tōkon, Tekken 8 y Avatar Legends, iconos de las pestañas, colores por defecto de la plataforma, logo y favicon propios, y el texto de descripción de la cabecera.
+**Pendiente de material o decisiones:** iconos de las pestañas, logo y favicon propios, texto de descripción de la cabecera y las texturas de fondo.
 
 **Texturas o fondos por juego (pulido).** Los colores lisos quedan sosos, así que cada juego podrá llevar un fondo detrás de todo el contenido. Dos formas, combinables:
 
@@ -182,7 +185,7 @@ Ideas por juego:
 - **Guilty Gear Strive:** textura de papel rugoso o envejecido, como el fondo de su carátula de Steam.
 - **Street Fighter 6:** salpicaduras de pintura, como las de su portada.
 - **Tekken 8:** cadenas, como las que flotan rotas alrededor de los personajes en su póster.
-- **Avatar Legends:** efectos de los elementos (agua, tierra, fuego, aire) como los de su portada. Falta el enlace a la portada de referencia.
+- **Avatar Legends:** efectos de los elementos (agua, tierra, fuego, aire) como los de su portada. Referencia: [carátula de Avatar Legends: The Fighting Game](https://static.wikia.nocookie.net/avatar/images/b/bd/Avatar_Legends_The_Fighting_Game.png/revision/latest?cb=20260524062108).
 - **Marvel Tōkon:** textura de cómic (trama de puntos, papel de cómic impreso), en línea con el "Marvel comic illustration quality paper" de sus gráficos.
 - **2XKO:** el patrón que hay detrás del personaje en [este fondo de pantalla de Ahri](https://cdnb.artstation.com/p/assets/images/images/073/154/067/large/didier-nguyen-2xko-x-3840x2160-desktopwallpaper-ahri.jpg?1709037165), colocado en diagonal un par de veces sobre el fondo. Cvfidel07 intentará conseguir el patrón suelto; falta ver cómo montarlo.
 

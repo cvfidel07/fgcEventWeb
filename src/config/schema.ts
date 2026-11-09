@@ -79,6 +79,8 @@ export const gameSchema = z.strictObject({
   /** Icono pequeño de su pestaña, desde public/ (p. ej. "/logos/2xko-icon.png"). */
   icon: z.string().startsWith('/', 'Ruta dentro de public/, empezando por "/"').optional(),
   theme: themeSchema.default({}),
+  /** Aviso legal que exige su editora; se muestra al pie de su pestaña y de sus eventos. */
+  legal: z.string().min(1).optional(),
   /** Ids de categoría de Twitch que cuentan como este juego. */
   twitchCategories: z.array(z.string().regex(/^\d+$/, 'Id de categoría de Twitch no válido')).min(1),
 });
