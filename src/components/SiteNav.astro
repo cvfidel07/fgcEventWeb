@@ -117,12 +117,16 @@ const tabs = [
    */
   .site {
     --head-space: 63px;
+    /* Margen del contenido de la página: la cabecera lo respeta a izquierda y derecha. */
+    --edge: max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter)));
 
     position: sticky;
     z-index: 10;
     top: calc(-1 * var(--head-space));
     isolation: isolate;
     padding-top: var(--head-space);
+    /* La línea de separación se alarga hasta los bordes de la pantalla sin crear scroll lateral. */
+    overflow-x: clip;
     /*
      * El desenfoque va siempre en la cabecera: así el de las pestañas solo afecta a su fondo
      * (logo y degradado) y nunca al contenido que pasa por debajo al hacer scroll.
@@ -141,6 +145,11 @@ const tabs = [
     z-index: -1;
     inset: 0;
     pointer-events: none;
+  }
+
+  /* La imagen termina en el margen derecho del contenido, como las pestañas. */
+  .site__art {
+    right: var(--edge);
   }
 
   .site__bg {
@@ -197,7 +206,7 @@ const tabs = [
    * si son más altas, se recortan por arriba y por abajo.
    */
   .site__art {
-    background: var(--site-art) right 16px center / var(--site-art-width, min(440px, 70vw)) auto no-repeat;
+    background: var(--site-art) right center / var(--site-art-width, min(440px, 70vw)) auto no-repeat;
     opacity: var(--site-art-opacity, 0.22);
   }
 
@@ -218,7 +227,7 @@ const tabs = [
     content: '';
     position: absolute;
     top: 50%;
-    right: max(32px, 6vw);
+    right: var(--edge);
     width: 160px;
     height: 160px;
     border-radius: 50%;
@@ -257,7 +266,7 @@ const tabs = [
     display: flex;
     gap: 28px;
     align-items: flex-end;
-    padding-left: max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter)));
+    padding-inline: var(--edge);
   }
 
   /*
@@ -324,14 +333,22 @@ const tabs = [
    * La línea continúa por debajo del título hasta el borde izquierdo de la página; desde ahí la
    * siguen las pestañas, rodeando la activa por arriba.
    */
-  .tabs::before {
+  .tabs::before,
+  .tabs::after {
     content: '';
     position: absolute;
-    right: 100%;
     bottom: 0;
     width: 100vw;
     height: 1px;
     background: var(--tab-line);
+  }
+
+  .tabs::before {
+    right: 100%;
+  }
+
+  .tabs::after {
+    left: 100%;
   }
 
   /*
