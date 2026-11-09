@@ -1,0 +1,8 @@
+{
+  "name": "fgc-event-web-redirect",
+  "private": true,
+  "description": "Redirige la web antigua de La Perrera 2XKO a FGC España Live",
+  "scripts": {
+    "build": "node -e \"const fs=require('fs');fs.mkdirSync('dist',{recursive:true});fs.copyFileSync('_redirects','dist/_redirects')\""
+  }
+}
