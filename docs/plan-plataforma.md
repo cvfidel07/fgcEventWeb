@@ -173,9 +173,11 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 | Todos (no es juego) | Punto rojo de "en directo" (CSS), 5 s encendido y un parpadeo | Fondo negro, rojo de directo a la izquierda y acento morado de Twitch `#9146ff` |
 | Otros (no es juego) | `/logos/otros.webp` (máquina recreativa, 180 px) | Morado `#7b32c8` a la izquierda, negro a la derecha y acento rosa `#f02b85` |
 
-**Pendiente de material o decisiones:** iconos de las pestañas, logo y favicon propios, texto de descripción de la cabecera y las texturas de fondo.
+**Pendiente de material o decisiones:** logo y favicon propios y texto de descripción de la cabecera. Los iconos de las pestañas ya están. Las texturas de fondo pasan a la fase 7, después del pase a producción.
 
-**Texturas o fondos por juego (pulido).** Los colores lisos quedan sosos, así que cada juego podrá llevar un fondo detrás de todo el contenido. Dos formas, combinables:
+**Texturas o fondos por juego → fase 7.** Se probó una primera versión (SVG generados por código: papel, pintura, trama de cómic, cadenas y símbolos de los elementos, con opacidad de 0.05 a 0.08) y no convenció, así que se deshizo. Las ideas siguen aquí para retomarlas.
+
+**Idea original.** Los colores lisos quedan sosos, así que cada juego podrá llevar un fondo detrás de todo el contenido. Dos formas, combinables:
 
 1. **Imagen por juego:** un campo nuevo en el tema (p. ej. `"texture": "/texturas/ggst.jpg"`) que se pinta detrás del contenido. Puede ser un patrón que se repite (ligero) o una imagen grande atenuada. Para que el texto y las tarjetas se sigan leyendo, va con poca opacidad o con una capa del color de fondo encima. Cada imagen, como mucho unos 100-200 KB.
 2. **Patrones generados por CSS:** grano o ruido, líneas diagonales, tramas de puntos, coloreados con el tema. Sin archivos, pero más genéricos.
@@ -243,6 +245,10 @@ Los moderadores no reciben acceso al repositorio ni necesitan cuenta de GitHub. 
 - **Sin base de datos:** los datos siguen siendo los JSON del repo.
 
 **Cuándo pasar a base de datos.** Si llegan muchas solicitudes al día, revisar pull requests se vuelve pesado y cada fusión gasta un build. Ahí conviene **Cloudflare D1**, una base de datos SQLite gratuita a esta escala, con un panel de moderación propio. Sería un cambio importante, porque la web dejaría de ser 100 % estática, así que es mejor no adelantarlo.
+
+### Fase 7 — Texturas de fondo (después del pase a producción)
+
+Cada juego con una textura sutil detrás del contenido (ideas y referencias en la fase 5). La primera versión, hecha por código, no convenció: hay que buscar otro enfoque o recursos gráficos propios, empezando por el patrón de 2XKO que está buscando cvfidel07.
 
 ## Dificultades y riesgos
 
