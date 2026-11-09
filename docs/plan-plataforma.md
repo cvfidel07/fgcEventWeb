@@ -1,0 +1,236 @@
+# FGC Spain Live — Plan de trabajo
+
+9 nov 2026 · @cvfidel07 · Estado: en revisión
+
+## Resumen
+
+La web de La Perrera 2XKO pasa a ser **FGC Spain Live** (`fgc-spain-live`), una web de referencia de la FGC con varios juegos.
+
+- **Todos (inicio):** todos los streamers configurados, con el filtro "Solo en directo" que ya existe. Primero los que están en directo y después los offline, ordenados por su última emisión, de la más reciente a la más antigua.
+- **Pestaña por juego configurado:** solo los streamers que están en directo en esa categoría de Twitch.
+- **Pestaña "Otros":** solo los que están en directo en una categoría que no es ninguno de los juegos configurados.
+- **Offline:** solo aparecen en "Todos", nunca en las pestañas de juego ni en "Otros".
+- **Eventos:** cada pestaña de juego tiene un botón "Eventos", parecido al de "En directo", que muestra los eventos de ese juego. Al elegir uno se abre la vista que tenemos ahora, con la configuración de ese evento. En esa vista salen todos los participantes del evento, emitan el juego que emitan, igual que ahora.
+
+Primero se hace una capa común con un estilo por defecto. Después cada juego configurado recibe su propia estética. Al final, en una fase aparte, llegan los formularios para pedir altas de streamers y de eventos.
+
+**Viabilidad:** es completamente viable con lo que ya tenemos (Astro estático + Cloudflare Pages + una Function para Twitch) y sigue costando 0 USD al mes, formularios incluidos. La mayor parte del trabajo es reorganizar los datos y las páginas, no tecnología nueva.
+
+## Qué se reaprovecha
+
+| Pieza actual | Qué pasa con ella |
+| --- | --- |
+| `/api/live` (Twitch, caché de 60 s, avatares) | Se mantiene. Se añade el `game_id` de cada directo y se consultan todos los streamers de todos los eventos |
+| Validación con Zod en el build | Se mantiene y se amplía a juegos, streamers y eventos. La usarán también los formularios |
+| `ParticipantCard`, filtro "Solo en directo", contador, orden "en directo primero" | Se reutilizan en inicio, pestañas y eventos |
+| Vista del evento (cabecera, calendario, canales oficiales, modo finalizado) | Pasa a ser la página `/eventos/<slug>`, sin cambios visibles |
+| Estilos y tokens de color | Se convierten en el tema por defecto. Los temas de cada juego sobrescriben los tokens |
+| Polling del navegador (pausa con pestaña oculta, aviso de error) | Se reutiliza tal cual |
+
+## Modelo de datos
+
+Hoy todo está en un único `event.config.json`. Se separa en tres tipos de archivo, todos validados en el build:
+
+```
+config/
+  games/
+    2xko.json              un archivo por juego
+  streamers/
+    axore.json             un archivo por streamer
+  events/
+    la-perrera-2xko.json   un archivo por evento (formato actual + campo "game")
+```
+
+Un archivo por entrada, y no una lista en un único JSON, para que las altas que lleguen por formulario no choquen entre sí (ver fase 6). Astro carga todos los archivos de cada carpeta con `import.meta.glob`.
+
+**Juego**
+
+```json
+{
+  "id": "2xko",
+  "name": "2XKO",
+  "twitchCategories": ["774680424"],
+  "theme": { "accent": "#bcf254", "bg": "#0a0d0b" }
+}
+```
+
+La clasificación usa el **id de categoría** de Twitch, no el nombre. Los nombres cambian o tienen variantes, y el id no. Un script de ayuda busca el id a partir del nombre para que nadie tenga que buscarlo a mano.
+
+`twitchCategories` es una lista para dejar abierta la decisión de las subpestañas. Hoy cada juego tiene una sola categoría. Si más adelante se quiere una pestaña "Street Fighter" que reúna SF6, SFV y III: 3rd Strike, basta con poner sus ids en la misma lista, sin tocar código. Las subpestañas propiamente dichas serían una mejora posterior sobre esto.
+
+**Juegos iniciales** (ids comprobados en la API de Twitch el 9 nov 2026):
+
+| Juego | Categoría en Twitch | Id |
+| --- | --- | --- |
+| 2XKO | 2XKO | 774680424 |
+| Street Fighter 6 | Street Fighter 6 | 55453844 |
+| Guilty Gear Strive | GUILTY GEAR -STRIVE- | 517159 |
+| Marvel Tōkon | MARVEL TŌKON: Fighting Souls | 630009802 |
+| Tekken 8 | TEKKEN 8 | 538054672 |
+| Avatar Legends | Avatar Legends: The Fighting Game | 2030977008 |
+
+**Streamer**
+
+```json
+{ "id": "axore", "name": "Axore", "twitch": "FT_Axore", "x": "..." }
+```
+
+**Evento:** el JSON actual más un campo `game`. Los participantes pasan a ser una de dos cosas:
+
+- una referencia a un streamer del registro, `{ "streamer": "axore" }`, para no repetir sus datos en cada evento;
+- un participante "suelto" como los de ahora, para quien no tiene Twitch ni perfil en el registro (en La Perrera hay 6).
+
+## Páginas
+
+| Ruta | Contenido |
+| --- | --- |
+| `/` (Todos) | Todos los streamers: en directo primero, offline por última emisión. Filtro "Solo en directo" |
+| `/juegos/<id>` | Streamers en directo en ese juego + botón "Eventos" con el listado de eventos del juego |
+| `/otros` | Streamers en directo en categorías no configuradas |
+| `/eventos/<slug>` | La vista actual del evento, con todos sus participantes sea cual sea su categoría |
+
+Las pestañas se muestran como navegación fija arriba, en todas las páginas.
+
+**Cómo se reparten los streamers.** En qué pestaña sale cada streamer depende de qué está emitiendo en cada momento, así que no se puede decidir en el build. Cada página se genera con todas las tarjetas, y el script, al recibir `/api/live`, muestra solo las que tocan, igual que hace hoy el filtro. Con la misma respuesta de la API se rellenan todas las pestañas, así que no hay más peticiones a Twitch por tener más pestañas.
+
+Mientras llega la primera respuesta, las pestañas de juego no pueden saber quién va en ellas. Mostrarán un estado de "Cargando…" en lugar de una lista vacía. Si nadie está emitiendo ese juego, la pestaña muestra un mensaje como "Ahora mismo nadie está emitiendo 2XKO".
+
+## Última emisión
+
+Twitch no tiene un campo "última vez en directo" en su API pública, así que hay que reunir el dato de dos fuentes:
+
+1. **Lo que ve nuestra propia API.** Cada vez que `/api/live` detecta a un streamer en directo, guarda la fecha en **Cloudflare KV**, un almacén clave-valor gratuito (no es una base de datos de tablas, es como un diccionario persistente). Solo se escribe al empezar y terminar cada directo, no en cada consulta, así que se queda muy lejos del límite gratuito de 1.000 escrituras al día.
+2. **Los vídeos guardados en Twitch.** Para los directos que la web no ha visto (por ejemplo, de antes de existir o de ratos sin visitas), se consulta `GET /helix/videos?type=archive` de cada streamer, una vez al día como mucho. Solo funciona si el streamer guarda sus VODs.
+
+`/api/live` devuelve también `lastLive` por streamer, y el navegador ordena con eso. Los que no tienen ningún dato van al final, en orden alfabético.
+
+Limitación: `helix/videos` va de uno en uno, no de 100 en 100. Con cientos de streamers hay que repartir esas consultas a lo largo del día en lugar de hacerlas todas a la vez.
+
+**Listado de eventos de un juego.** Ordenados en tres grupos: en curso, próximos y finalizados. Cada evento se muestra con nombre, fechas y estado.
+
+## Plan por fases
+
+Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y vuelve a ella. `main` no se toca hasta que la plataforma esté lista, así que La Perrera sigue publicada como está. Cloudflare Pages crea una URL de vista previa por rama, que sirve para probar cada fase con datos reales.
+
+### Fase 0 — Preparación
+
+- Añadir los secretos de Twitch también al entorno **Preview** de Cloudflare. Ahora mismo solo están en Production, y sin ellos `/api/live` no funciona en las vistas previas.
+- Crear un proyecto de Pages nuevo, `fgc-spain-live`, conectado al mismo repositorio. El subdominio de un proyecto no se puede renombrar, así que la URL nueva (`fgc-spain-live.pages.dev`) necesita un proyecto nuevo, con sus propios secretos de Twitch en Production y Preview. El nombre parece libre, pero se confirma al crearlo.
+- Juegos iniciales e ids de categoría: hecho, ver la tabla del modelo de datos.
+
+### Fase 1 — Modelo de datos y migración
+
+- Esquemas Zod de juegos, streamers y eventos, con validación cruzada: que cada referencia apunte a un streamer existente, que el juego de un evento esté configurado y que no haya ids repetidos.
+- Migrar La Perrera a `config/events/la-perrera-2xko.json` y sus streamers al registro.
+- Refactorizar los componentes del evento. Hoy importan directamente la config global; pasarán a recibir el evento como parámetro. Es el cambio de código más grande de la migración.
+- Página `/eventos/[slug]` generada para cada evento.
+- **Hecho cuando:** `/eventos/la-perrera-2xko` se ve y funciona igual que la web actual.
+
+### Fase 2 — API e inicio
+
+- `/api/live` consulta a todos los streamers del registro y devuelve el `game_id` de cada directo.
+- Registro de la última emisión en KV, con relleno inicial desde `helix/videos`.
+- Página "Todos" con todos los streamers, offline ordenados por última emisión, y el filtro "Solo en directo".
+- **Hecho cuando:** "Todos" muestra a todos, con su estado en directo en menos de 2 minutos, como ahora, y los offline en orden de última emisión.
+
+### Fase 3 — Pestañas por juego y "Otros"
+
+- Navegación por pestañas.
+- `/juegos/<id>`: clasificación en el navegador por `game_id`.
+- `/otros`: en directo en categorías no configuradas.
+- **Hecho cuando:** un streamer cambia de categoría en Twitch y en el siguiente refresco aparece en la pestaña correcta.
+
+### Fase 4 — Eventos dentro de cada juego
+
+- Botón "Eventos" en cada pestaña de juego, con el mismo estilo que el de "En directo".
+- Listado de eventos agrupados por estado (en curso, próximos, finalizados), con enlace a `/eventos/<slug>`.
+- Los eventos finalizados siguen en el listado, mostrando su fecha de finalización.
+
+### Fase 5 — Temas por juego y pulido
+
+- Tema por defecto para la plataforma y para los juegos sin tema.
+- Tema propio por juego configurado: colores mediante los tokens CSS existentes, más tipografía e imagen si se quiere.
+- La vista de un evento usa el tema de su juego. El `accentColor` propio de un evento, si lo tiene, tiene prioridad.
+- Logo y favicon propios de la plataforma.
+- Pie de página con aviso legal: web de la comunidad sin relación oficial con las editoras, y las marcas pertenecen a sus dueños.
+- Redirección desde la web antigua: el proyecto `fgc-event-web` pasa a publicar una rama mínima que solo contiene un `_redirects` hacia `fgc-spain-live.pages.dev/eventos/la-perrera-2xko`. Así los enlaces compartidos durante el evento siguen llevando a La Perrera.
+- **Hecho cuando:** se fusiona en `main` y se publica.
+
+### Fase 6a — Formularios de solicitud, moderados en GitHub (más adelante)
+
+Dos formularios: alta de streamer o participante, y alta de evento. La propuesta mantiene los JSON en el repo y usa **pull requests como cola de moderación**:
+
+1. Alguien rellena el formulario.
+2. Una Function valida los datos con los mismos esquemas Zod y comprueba en Twitch que el canal existe.
+3. La Function abre una pull request en GitHub con el cambio en el JSON.
+4. El admin la revisa y la fusiona. El build y la publicación son los de siempre.
+
+**Moderación en esta fase.** Solo modera el admin (cvfidel07), directamente en GitHub: revisa cada pull request y la fusiona o la cierra. No se dan permisos del repo a nadie más. Con un repo privado en el plan gratuito de GitHub, la protección de ramas no se aplica, así que cualquier colaborador con escritura podría fusionar cualquier cosa o borrar archivos.
+
+Esto resuelve la moderación sin base de datos y deja historial de quién añadió qué.
+
+**Varias solicitudes pendientes a la vez.** Si todas las altas añadieran una línea al final del mismo JSON, dos pull requests abiertas a la vez chocarían: al fusionar la primera, la segunda tendría un conflicto, porque las dos tocan el mismo sitio del archivo. Se evita así:
+
+- **Un archivo por entrada.** Cada alta crea un archivo nuevo (`config/streamers/<id>.json`), así que dos altas distintas nunca tocan el mismo archivo y se pueden fusionar en cualquier orden, tarden lo que tarden.
+- **Ids repetidos.** El único choque posible es que dos personas pidan el mismo streamer. Antes de abrir la pull request, la Function comprueba que el id o el canal no existen ya en `main` ni en otra solicitud abierta. Si existen, responde que ya está registrado o pendiente.
+- **Comprobación automática en cada pull request.** Un GitHub Action ejecuta la validación del build, la misma que hoy impide publicar un config roto. Si algo se cuela, por ejemplo dos solicitudes iguales enviadas a la vez, la segunda sale marcada en rojo y no se fusiona.
+- **Ediciones de algo que ya existe**, como cambiar el Twitter de un streamer: sí pueden chocar si hay dos pendientes sobre el mismo streamer. Es raro y, si pasa, el moderador se queda con una y cierra la otra.
+- **Builds:** cada fusión en `main` lanza un build. Con un límite de 500 al mes da para muchísimas altas. Si hiciera falta, se pueden aprobar varias de golpe en una sola fusión.
+
+Contra los bots:
+
+- **Cloudflare Turnstile:** el captcha gratuito de Cloudflare, comprobado en la Function.
+- **Límite de envíos por IP.**
+- **Validación** de los datos antes de abrir nada.
+- **Revisión humana** antes de que nada se publique.
+
+Opcionalmente, un streamer podría darse de alta iniciando sesión con Twitch. Eso demuestra que el canal es suyo y permitiría aprobar esas altas más rápido.
+
+Para los juegos sin configurar, un evento nuevo usa el tema por defecto. Añadir un juego configurado con su tema sigue siendo trabajo de desarrollo.
+
+### Fase 6b — Panel de moderación con roles (cuando haya moderadores)
+
+Los moderadores no reciben acceso al repositorio ni necesitan cuenta de GitHub. Moderan desde un panel en la propia web:
+
+- **Login:** `/moderar` protegido con Cloudflare Access, que es gratis hasta 50 usuarios. Cada moderador entra con su email y un código que le llega al correo.
+- **Roles:** una lista de emails con rol `admin` o `moderador`, que solo gestiona el admin. La Function lee el email verificado que le pasa Access y comprueba el rol.
+- **Qué ve un moderador:** las pull requests de solicitudes abiertas, con los datos de cada alta, y dos botones: "Aprobar" y "Rechazar".
+- **Solo altas, garantizado:** antes de fusionar, la Function comprueba que la pull request solo **añade archivos nuevos** en `config/streamers/` o `config/events/`. Si borra o modifica cualquier archivo, se niega. Como los moderadores no tienen acceso al repo, no hay otra vía para borrar nada.
+- **Admin:** puede hacer todo desde GitHub (editar, borrar, cambios de código) y gestiona la lista de moderadores.
+- **Token de GitHub:** la Function fusiona con un token limitado a este repositorio y a los permisos justos (contenido y pull requests), guardado como secreto en Cloudflare, igual que el de Twitch.
+- **Sin base de datos:** los datos siguen siendo los JSON del repo.
+
+**Cuándo pasar a base de datos.** Si llegan muchas solicitudes al día, revisar pull requests se vuelve pesado y cada fusión gasta un build. Ahí conviene **Cloudflare D1**, una base de datos SQLite gratuita a esta escala, con un panel de moderación propio. Sería un cambio importante, porque la web dejaría de ser 100 % estática, así que es mejor no adelantarlo.
+
+## Dificultades y riesgos
+
+| Riesgo | Impacto | Mitigación |
+| --- | --- | --- |
+| Refactor de componentes que leen la config global | Medio: toca casi toda la vista del evento | Hacerlo en la fase 1, con la vista actual como referencia visual |
+| Pestañas vacías hasta la primera respuesta de la API | Bajo: un parpadeo de 1 s | Estado de "Cargando…" en vez de lista vacía |
+| Muchas tarjetas en cada página si el registro crece | Bajo hasta unos cientos de streamers | Más adelante, pintar las tarjetas desde la API en vez de generarlas todas en el HTML |
+| Twitch: 100 canales por petición | Bajo: 500 streamers = 5 peticiones por minuto, con la misma caché de 60 s | Ya contemplado en el código |
+| Peticiones a Cloudflare (100.000/día) | Bajo: todas las pestañas comparten una sola API cacheada | Subir el intervalo de refresco si hiciera falta |
+| Categorías de Twitch por nombre | Clasificación rota si el nombre cambia | Usar el id de categoría |
+| Logos oficiales de los juegos en los temas | Marcas registradas: posible petición de retirada | Uso no comercial, sin aparentar ser oficial, aviso legal en el pie y retirada si lo piden. Revisar la política de contenido de fans de cada editora |
+| Última emisión sin datos para algunos streamers | Orden de "Todos" incompleto | Al final, en orden alfabético; se completa con el tiempo |
+| Datos personales en los formularios (emails) | Protección de datos | Pedir lo mínimo. El repo es privado, así que las pull requests no son públicas |
+| Bloqueos de LaLiga a Cloudflare | La web cae desde España durante los partidos | Conocido; aparcado por ahora |
+| Cambio de nombre a `fgc-spain-live` | Los enlaces a `fgc-event-web.pages.dev` | El proyecto antiguo redirige a la página del evento (fase 5) |
+| Dar acceso al repo a moderadores | En repo privado gratuito no hay protección de ramas: podrían borrar o fusionar cualquier cosa | No se da acceso al repo. Los moderadores usan el panel de la fase 6b, que solo permite aprobar altas |
+| Token de GitHub con permiso de escritura en el servidor | Si se filtra, se podría modificar el repo | Token limitado a este repo y a contenido y pull requests, guardado como secreto |
+
+## Decisiones
+
+| Tema | Decisión |
+| --- | --- |
+| Nombre y URL | `fgc-spain-live`, en un proyecto de Pages nuevo |
+| Juegos iniciales | 2XKO, Street Fighter 6, Guilty Gear Strive, Marvel Tōkon, Tekken 8 y Avatar Legends |
+| Offline | Solo en "Todos", ordenados por última emisión |
+| Vista de evento | Todos los participantes, emitan lo que emitan |
+| Moderación | Fase 6a: solo el admin, en GitHub. Fase 6b: panel web con Cloudflare Access y roles admin/moderador; los moderadores solo pueden aprobar o rechazar altas, nunca borrar ni editar |
+| Eventos finalizados | Visibles en el listado, con su fecha de finalización |
+
+## Preguntas abiertas
+
+1. Subpestañas por saga (por ejemplo, todos los Street Fighter juntos): se decide más adelante. El modelo de datos ya lo permite.
