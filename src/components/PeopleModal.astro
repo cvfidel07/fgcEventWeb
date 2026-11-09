@@ -1,0 +1,427 @@
+---
+// Alta de personas en tandas: streamers del registro (pestañas) o participantes de un evento.
+// "Añadir otro" guarda la persona en la lista y deja los campos libres para la siguiente; al
+// enviar, toda la lista va en una sola pull request.
+import AltaModal from './AltaModal.astro';
+import { streamers } from '../config';
+
+interface Props {
+  id: string;
+  mode: 'streamer' | 'participant';
+  /** Solo en modo participante: el evento y quién participa ya (ids de src/config). */
+  event?: { slug: string; name: string; participantIds: string[] };
+}
+
+const { id, mode, event } = Astro.props;
+const participant = mode === 'participant';
+
+// Para las sugerencias de nombre y para avisar de duplicados sin esperar al servidor.
+const registry = streamers.map((s) => ({ id: s.id, name: s.name }));
+const data = { mode, event: event?.slug, registry, present: event?.participantIds ?? [] };
+---
+
+<AltaModal
+  id={id}
+  title={participant ? 'Añadir participantes' : 'Añadir streamers'}
+  endpoint={participant ? '/api/alta/participantes' : '/api/alta/streamers'}>
+  <Fragment slot="intro">
+    {
+      participant ? (
+        <p>
+          Apunta a una o varias personas a <strong>{event?.name}</strong>. Si ya están en la web, elígelas de las
+          sugerencias; si no, el canal de Twitch es opcional.
+        </p>
+      ) : (
+        <p>¿Falta alguien de la FGC? Añade uno o varios canales y los revisaremos antes de publicarlos.</p>
+      )
+    }
+  </Fragment>
+
+  <ul class="queue" data-queue hidden></ul>
+
+  <div class="person" data-person>
+    {
+      participant ? (
+        <>
+          <div class="field suggest">
+            <label for={`${id}-name`}>Nombre</label>
+            <input
+              id={`${id}-name`}
+              data-key="name"
+              maxlength="60"
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded="false"
+              aria-controls={`${id}-suggestions`}
+              placeholder="Escribe para buscar en la web"
+            />
+            <ul class="suggest__list" id={`${id}-suggestions`} role="listbox" data-suggestions hidden />
+            <p class="hint" data-chosen hidden />
+          </div>
+          <div class="field-row" data-extra>
+            <div class="field">
+              <label for={`${id}-twitch`}>Canal de Twitch (opcional)</label>
+              <input id={`${id}-twitch`} data-key="twitch" maxlength="100" autocomplete="off" placeholder="usuario o URL" />
+            </div>
+            <div class="field">
+              <label for={`${id}-x`}>Usuario de Twitter (opcional)</label>
+              <input id={`${id}-x`} data-key="x" maxlength="100" autocomplete="off" placeholder="usuario o URL" />
+            </div>
+          </div>
+        </>
+      ) : (
+        <>
+          <div class="field">
+            <label for={`${id}-twitch`}>Canal de Twitch</label>
+            <input
+              id={`${id}-twitch`}
+              data-key="twitch"
+              maxlength="100"
+              autocomplete="off"
+              placeholder="usuario o https://www.twitch.tv/usuario"
+            />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for={`${id}-name`}>Nombre (opcional)</label>
+              <input id={`${id}-name`} data-key="name" maxlength="60" placeholder="Por defecto, el de Twitch" />
+            </div>
+            <div class="field">
+              <label for={`${id}-x`}>Usuario de Twitter (opcional)</label>
+              <input id={`${id}-x`} data-key="x" maxlength="100" autocomplete="off" placeholder="usuario o URL" />
+            </div>
+          </div>
+        </>
+      )
+    }
+  </div>
+
+  <button type="button" class="btn" slot="actions" data-queue-add>
+    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14"></path>
+    </svg>
+    Añadir otro
+  </button>
+</AltaModal>
+
+<script type="application/json" data-people-data={id} set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+
+<script>
+  import { bindOpeners, normalize, setupModal } from '../scripts/alta';
+
+  interface Person {
+    name: string;
+    twitch: string;
+    x: string;
+    /** Id del registro si se ha elegido de las sugerencias. */
+    streamer?: string;
+  }
+
+  const MAX = 50;
+
+  document.querySelectorAll<HTMLDialogElement>('[data-alta-modal]').forEach((dialog) => {
+    const dataEl = document.querySelector<HTMLScriptElement>(`[data-people-data="${dialog.id}"]`);
+    if (!dataEl) return;
+    const data = JSON.parse(dataEl.textContent!) as {
+      mode: 'streamer' | 'participant';
+      event?: string;
+      registry: { id: string; name: string }[];
+      present: string[];
+    };
+    const participant = data.mode === 'participant';
+    const byId = new Map(data.registry.map((s) => [s.id, s]));
+
+    const queueEl = dialog.querySelector<HTMLUListElement>('[data-queue]')!;
+    const person = dialog.querySelector<HTMLElement>('[data-person]')!;
+    const input = (key: string) => person.querySelector<HTMLInputElement>(`[data-key="${key}"]`)!;
+    const nameInput = input('name');
+    const twitchInput = input('twitch');
+    const chosenHint = dialog.querySelector<HTMLElement>('[data-chosen]');
+    const queue: Person[] = [];
+    let chosen: string | undefined;
+
+    const loginOf = (s: string) =>
+      s
+        .trim()
+        .replace(/^https?:\/\/(www\.|m\.)?twitch\.tv\//i, '')
+        .replace(/^@/, '')
+        .split(/[/?#]/)[0]
+        .toLowerCase();
+
+    const choose = (id: string | undefined) => {
+      chosen = id;
+      twitchInput.disabled = Boolean(id);
+      twitchInput.value = id ?? '';
+      if (chosenHint) {
+        chosenHint.hidden = !id;
+        chosenHint.textContent = id ? `Ya está en la web (twitch.tv/${id}).` : '';
+      }
+    };
+
+    const current = (): Person => ({ name: nameInput.value.trim(), twitch: twitchInput.value.trim(), x: input('x').value.trim(), streamer: chosen });
+    const isEmpty = (p: Person) => !p.name && !p.twitch && !p.x;
+    // Clave para detectar a la misma persona dos veces: su canal o, sin canal, su nombre.
+    const keyOf = (p: Person) => {
+      const login = p.streamer ?? loginOf(p.twitch);
+      return login || `sin-canal-${p.name.toLowerCase()}`;
+    };
+
+    /** Comprueba a la persona de los campos; devuelve el problema, si lo hay. */
+    const check = (p: Person): string | null => {
+      if (participant && !p.name) return 'Escribe el nombre del participante.';
+      if (!participant && !p.twitch) return 'Escribe el canal de Twitch.';
+      const key = keyOf(p);
+      if (!participant && byId.has(key)) return `${key} ya está en FGC España Live.`;
+      if (participant && data.present.includes(key)) return `${p.name || key} ya participa en el evento.`;
+      if (queue.some((q) => keyOf(q) === key)) return `${p.name || key} ya está en la lista.`;
+      if (queue.length >= MAX) return `Como mucho ${MAX} por solicitud.`;
+      return null;
+    };
+
+    const result = dialog.querySelector<HTMLElement>('[data-alta-result]')!;
+    const warn = (message: string) => {
+      result.textContent = message;
+      result.dataset.state = 'error';
+      result.hidden = false;
+    };
+
+    const clearPerson = () => {
+      person.querySelectorAll<HTMLInputElement>('[data-key]').forEach((i) => (i.value = ''));
+      choose(undefined);
+    };
+
+    const renderQueue = () => {
+      queueEl.replaceChildren(
+        ...queue.map((p, i) => {
+          const li = document.createElement('li');
+          li.className = 'queue__item';
+          const label = document.createElement('span');
+          const login = p.streamer ?? loginOf(p.twitch);
+          label.textContent = participant ? p.name : p.name || login;
+          if (login && label.textContent !== login) {
+            const sub = document.createElement('small');
+            sub.textContent = ` · ${login}`;
+            label.append(sub);
+          }
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'queue__remove';
+          remove.setAttribute('aria-label', `Quitar ${label.textContent}`);
+          remove.textContent = '×';
+          remove.addEventListener('click', () => {
+            queue.splice(i, 1);
+            renderQueue();
+          });
+          li.append(label, remove);
+          return li;
+        }),
+      );
+      queueEl.hidden = queue.length === 0;
+    };
+
+    // "Añadir otro": guarda a la persona en la lista y deja los campos para la siguiente.
+    dialog.querySelector('[data-queue-add]')!.addEventListener('click', () => {
+      const p = current();
+      if (isEmpty(p)) return (participant ? nameInput : twitchInput).focus();
+      const problem = check(p);
+      if (problem) return warn(problem);
+      result.hidden = true;
+      queue.push(p);
+      renderQueue();
+      clearPerson();
+      (participant ? nameInput : twitchInput).focus();
+    });
+
+    setupModal(dialog, {
+      onOpen: () => (participant ? nameInput : twitchInput).focus(),
+      collect: () => {
+        const p = current();
+        const all = [...queue];
+        if (!isEmpty(p)) {
+          const problem = check(p);
+          if (problem) return problem;
+          all.push(p);
+        }
+        if (all.length === 0) return participant ? 'Añade al menos un participante.' : 'Añade al menos un canal de Twitch.';
+        const list = all.map(({ name, twitch, x, streamer }) => ({ name, twitch, x, ...(streamer && { streamer }) }));
+        return participant ? { event: data.event, participants: list } : { streamers: list };
+      },
+      reset: () => {
+        queue.length = 0;
+        renderQueue();
+        clearPerson();
+      },
+    });
+
+    // Sugerencias de nombre (solo participantes): streamers de la web que coinciden con lo escrito.
+    const suggestions = dialog.querySelector<HTMLUListElement>('[data-suggestions]');
+    if (participant && suggestions) {
+      let active = -1;
+      let matches: { id: string; name: string }[] = [];
+
+      const close = () => {
+        suggestions.hidden = true;
+        nameInput.setAttribute('aria-expanded', 'false');
+        nameInput.removeAttribute('aria-activedescendant');
+        active = -1;
+      };
+      const highlight = (i: number) => {
+        active = i;
+        [...suggestions.children].forEach((li, j) => li.setAttribute('aria-selected', String(j === i)));
+        if (i >= 0) nameInput.setAttribute('aria-activedescendant', suggestions.children[i].id);
+      };
+      const pick = (s: { id: string; name: string }) => {
+        nameInput.value = s.name;
+        choose(s.id);
+        close();
+      };
+
+      nameInput.addEventListener('input', () => {
+        if (chosen) choose(undefined);
+        const q = normalize(nameInput.value);
+        if (q.length < 2) return close();
+        matches = data.registry
+          .filter((s) => normalize(s.name).includes(q) || s.id.includes(q))
+          .sort((a, b) => Number(normalize(b.name).startsWith(q)) - Number(normalize(a.name).startsWith(q)))
+          .slice(0, 8);
+        if (matches.length === 0) return close();
+        suggestions.replaceChildren(
+          ...matches.map((s, i) => {
+            const li = document.createElement('li');
+            li.id = `${dialog.id}-opt-${i}`;
+            li.role = 'option';
+            li.className = 'suggest__item';
+            li.textContent = s.name;
+            const small = document.createElement('small');
+            small.textContent = data.present.includes(s.id) ? 'ya participa' : s.id;
+            li.append(small);
+            li.addEventListener('mousedown', (e) => {
+              e.preventDefault();
+              pick(s);
+            });
+            return li;
+          }),
+        );
+        suggestions.hidden = false;
+        nameInput.setAttribute('aria-expanded', 'true');
+        highlight(-1);
+      });
+
+      nameInput.addEventListener('keydown', (e) => {
+        if (suggestions.hidden) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          const step = e.key === 'ArrowDown' ? 1 : -1;
+          highlight((active + step + matches.length) % matches.length);
+        } else if (e.key === 'Enter' && active >= 0) {
+          e.preventDefault();
+          pick(matches[active]);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          close();
+        }
+      });
+      nameInput.addEventListener('blur', close);
+    }
+  });
+
+  bindOpeners();
+</script>
+
+<style>
+  .queue {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .queue :global(.queue__item) {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 4px 4px 4px 12px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .queue :global(small) {
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .queue :global(.queue__remove) {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .queue :global(.queue__remove:hover) {
+    background: var(--surface-2);
+    color: var(--live);
+  }
+
+  .person {
+    display: grid;
+    gap: 14px;
+    padding: 14px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+
+  .suggest {
+    position: relative;
+  }
+
+  .suggest__list {
+    position: absolute;
+    z-index: 2;
+    top: calc(100% - 2px);
+    right: 0;
+    left: 0;
+    max-height: 260px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--surface);
+    list-style: none;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.4);
+  }
+
+  .suggest__list :global(.suggest__item) {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .suggest__list :global(.suggest__item small) {
+    color: var(--text-muted);
+  }
+
+  .suggest__list :global(.suggest__item:hover),
+  .suggest__list :global(.suggest__item[aria-selected='true']) {
+    background: var(--surface-2);
+    color: var(--accent);
+  }
+</style>

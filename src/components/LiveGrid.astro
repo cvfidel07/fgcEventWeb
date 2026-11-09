@@ -1,5 +1,7 @@
 ---
 import ParticipantCard from './ParticipantCard.astro';
+import PeopleModal from './PeopleModal.astro';
+import EventModal from './EventModal.astro';
 import type { Participant } from '../config/schema';
 
 interface Props {
@@ -20,6 +22,12 @@ interface Props {
   emptyText?: string;
   /** Añade el botón "Eventos", que cambia la rejilla por el contenido del slot (el listado de eventos). */
   eventsToggle?: boolean;
+  /** Botón "Proponer evento" (visible con el listado de eventos), con este juego marcado. */
+  proposeEvent?: { game?: string };
+  /** Botón "Añadir streamer", junto al contador de quién está en directo. */
+  addStreamers?: boolean;
+  /** Botón "Añadir participante" de la página de un evento. */
+  addParticipantsTo?: { slug: string; name: string };
 }
 
 const {
@@ -32,7 +40,13 @@ const {
   categories = [],
   emptyText = 'Ahora mismo no hay nadie en directo.',
   eventsToggle = false,
+  proposeEvent,
+  addStreamers = false,
+  addParticipantsTo,
 } = Astro.props;
+
+const plusIcon =
+  '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>';
 
 // En las pestañas filtradas no se sabe a quién mostrar hasta tener la respuesta de Twitch.
 const scoped = scope !== 'all';
@@ -45,29 +59,55 @@ const scoped = scope !== 'all';
     </h2>
     <p class="toolbar__count" aria-live="polite" data-live-count hidden></p>
     {
-      !scoped && (
-        <button type="button" class="toggle" aria-pressed="false" data-live-filter>
-          <span class="toggle__rec" aria-hidden="true" />
-          Solo en directo
+      addStreamers && (
+        <button type="button" class="add" data-open-modal="alta-streamers">
+          <Fragment set:html={plusIcon} />
+          Añadir streamer
         </button>
       )
     }
-    {
-      eventsToggle && (
-        <button type="button" class="toggle" aria-pressed="false" data-events-toggle>
-          <svg class="toggle__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              d="M7 3v4M17 3v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
-            />
-          </svg>
-          Eventos
-        </button>
-      )
-    }
+    <div class="toolbar__actions">
+      {
+        addParticipantsTo && (
+          <button type="button" class="add" data-open-modal="alta-participantes">
+            <Fragment set:html={plusIcon} />
+            Añadir participante
+          </button>
+        )
+      }
+      {
+        !scoped && (
+          <button type="button" class="toggle" aria-pressed="false" data-live-filter>
+            <span class="toggle__rec" aria-hidden="true" />
+            Solo en directo
+          </button>
+        )
+      }
+      {
+        eventsToggle && (
+          <button type="button" class="toggle" aria-pressed="false" data-events-toggle>
+            <svg class="toggle__icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                d="M7 3v4M17 3v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"
+              />
+            </svg>
+            Eventos
+          </button>
+        )
+      }
+      {
+        eventsToggle && proposeEvent && (
+          <button type="button" class="add" data-open-modal="alta-evento" data-propose-event hidden>
+            <Fragment set:html={plusIcon} />
+            Proponer evento
+          </button>
+        )
+      }
+    </div>
   </div>
 
   <div data-live-body>
@@ -82,7 +122,7 @@ const scoped = scope !== 'all';
       data-categories={scoped ? categories.join(',') : undefined}>
       {participants.map((p) => <ParticipantCard participant={p} showLastLive={sort === 'last-live'} hidden={scoped} />)}
     </div>
-    <p class="empty muted" data-live-empty data-empty-text={emptyText} hidden={!scoped}>
+    <p class="empty muted" data-live-empty data-empty-text={emptyText} hidden={!scoped && participants.length > 0}>
       {scoped ? 'Cargando…' : emptyText}
     </p>
   </div>
@@ -95,6 +135,18 @@ const scoped = scope !== 'all';
     )
   }
 </section>
+
+{addStreamers && <PeopleModal id="alta-streamers" mode="streamer" />}
+{
+  addParticipantsTo && (
+    <PeopleModal
+      id="alta-participantes"
+      mode="participant"
+      event={{ ...addParticipantsTo, participantIds: participants.map((p) => p.id) }}
+    />
+  )
+}
+{eventsToggle && proposeEvent && <EventModal id="alta-evento" defaultGame={proposeEvent.game} />}
 
 <script>
   import { startLiveStatus } from '../scripts/live';
@@ -109,8 +161,11 @@ const scoped = scope !== 'all';
     const liveFilter = document.querySelector<HTMLButtonElement>('[data-live-filter]');
     const isOn = (button: HTMLButtonElement) => button.getAttribute('aria-pressed') === 'true';
 
+    const propose = document.querySelector<HTMLElement>('[data-propose-event]');
+
     const show = (events: boolean) => {
       eventsToggle.setAttribute('aria-pressed', String(events));
+      if (propose) propose.hidden = !events;
       liveBody.hidden = events;
       eventsView.hidden = !events;
       history.replaceState(null, '', events ? '#eventos' : location.pathname + location.search);
@@ -142,6 +197,46 @@ const scoped = scope !== 'all';
     margin: 0;
   }
 
+  /* Botones de la derecha: filtros, "Eventos" y los de alta. */
+  .toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  /* Botones de alta: discretos, para no competir con los filtros. */
+  .add {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px dashed color-mix(in srgb, var(--text-muted) 60%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .add:hover {
+    border-color: var(--accent);
+    border-style: solid;
+    color: var(--accent);
+  }
+
+  .add:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .add[hidden] {
+    display: none;
+  }
+
   .toolbar__count {
     margin: 0;
     padding: 2px 10px;
@@ -155,7 +250,6 @@ const scoped = scope !== 'all';
     display: inline-flex;
     gap: 8px;
     align-items: center;
-    margin-left: auto;
     padding: 8px 14px;
     border: 2px solid var(--accent);
     border-radius: 999px;
@@ -188,10 +282,6 @@ const scoped = scope !== 'all';
     flex: none;
   }
 
-  /* Si hay dos botones, solo el primero se empuja a la derecha. */
-  .toggle + .toggle {
-    margin-left: 0;
-  }
 
   /* Punto de grabación: late mientras el filtro está activo. */
   .toggle__rec {

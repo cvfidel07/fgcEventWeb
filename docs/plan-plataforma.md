@@ -202,7 +202,25 @@ Ideas por juego:
 - **Publicado el 9 nov 2026:** `feat/plataforma-multijuego` fusionada en `main`. A partir de aquí, cada push a `main` publica en `fgcspainlive.pages.dev`.
 - **Hecho cuando:** se fusiona en `main` y se publica.
 
-### Fase 6a — Formularios de solicitud, moderados en GitHub (más adelante)
+### Fase 6a — Formularios de solicitud, moderados en GitHub (en curso)
+
+**Hecho (rama `feat/formularios`):**
+
+- Tres formularios en modales, abiertos desde la barra de cada listado:
+  - "Añadir streamer", junto al contador de quién está en directo (pestañas);
+  - "Proponer evento", al lado de "Eventos" cuando se ve el listado de eventos, con el juego de la pestaña ya marcado;
+  - "Añadir participante", junto a "Solo en directo" en la página de cada evento.
+- Streamers y participantes van por tandas: "Añadir otro" guarda a la persona en una lista y todas van en una sola pull request (máximo 50). En participantes el nombre es obligatorio y el canal de Twitch opcional; al escribir el nombre se sugieren los streamers que ya están en la web.
+- El evento se propone sin participantes: se apuntan después desde su página. Tiene un desplegable de juego con iconos, canales oficiales, enlaces y fechas clave en listas a las que se pueden añadir filas.
+- Quien envía deja su Discord o email (obligatorio). No se publica: va en la pull request (repo privado) y en el aviso de Discord.
+- Functions en `functions/api/alta/` (`streamers`, `participantes`, `evento`): Turnstile, validación con los esquemas del build, canales comprobados en Twitch y duplicados en el registro. Añadir participantes cambia el JSON del evento (solo se añaden líneas al final de la lista).
+- Aviso de cada solicitud en un canal de Discord por webhook (`DISCORD_WEBHOOK_URL`), con el enlace a la pull request y el contacto.
+- Acción de GitHub que construye la web en cada pull request, y modo de prueba en local (`FORMS_DRY_RUN`).
+- Acción "Rehacer solicitudes de participantes": cada vez que cambia un evento en `main`, vuelve a crear desde `main` las demás solicitudes de participantes pendientes ([scripts/rehacer-participantes.mjs](../scripts/rehacer-participantes.mjs)). Así dos solicitudes del mismo evento nunca quedan en conflicto; si todos sus participantes ya están, la cierra.
+
+Sin límite de envíos por IP: con las tandas, alguien que monta un evento puede necesitar muchos envíos seguidos, y ya filtran Turnstile y la revisión humana.
+
+**Pendiente para publicarlo:** crear el webhook de Discord (`DISCORD_WEBHOOK_URL`) y hacer una prueba real de punta a punta.
 
 Dos formularios: alta de streamer o participante, y alta de evento. La propuesta mantiene los JSON en el repo y usa **pull requests como cola de moderación**:
 
@@ -226,7 +244,7 @@ Esto resuelve la moderación sin base de datos y deja historial de quién añadi
 Contra los bots:
 
 - **Cloudflare Turnstile:** el captcha gratuito de Cloudflare, comprobado en la Function.
-- **Límite de envíos por IP.**
+- **Tandas** en lugar de muchos envíos: varias personas van en una sola solicitud.
 - **Validación** de los datos antes de abrir nada.
 - **Revisión humana** antes de que nada se publique.
 

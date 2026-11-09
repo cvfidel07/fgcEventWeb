@@ -28,6 +28,8 @@ const { event, participants } = ev;
       headingId="participants-title"
       participants={participants}
       refreshSeconds={event.refreshSeconds}
+      emptyText={participants.length ? undefined : 'Todavía no hay participantes. Apúntate con «Añadir participante».'}
+      addParticipantsTo={{ slug: ev.slug, name: event.name }}
     />
 
     <EventInfo ev={ev} />

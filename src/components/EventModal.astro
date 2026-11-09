@@ -1,0 +1,459 @@
+---
+// Propuesta de evento. Se crea sin participantes: se apuntan después desde la página del evento.
+import AltaModal from './AltaModal.astro';
+import { games } from '../config';
+
+interface Props {
+  id: string;
+  /** Juego marcado al abrir (el de la pestaña); "otro" en "Otros". */
+  defaultGame?: string;
+}
+
+const { id, defaultGame } = Astro.props;
+
+const gameOptions = [
+  ...games.map((g) => ({ value: g.id, label: g.name, icon: g.icon ?? '/icons/placeholder.svg' })),
+  { value: 'otro', label: 'Otro juego', icon: '/icons/otros.webp' },
+];
+const selected = gameOptions.find((g) => g.value === defaultGame);
+
+const timezones = [
+  ['Europe/Madrid', 'Península y Baleares'],
+  ['Atlantic/Canary', 'Canarias'],
+  ['Europe/London', 'Reino Unido y Portugal'],
+  ['America/Mexico_City', 'México (centro)'],
+  ['America/Bogota', 'Colombia'],
+  ['America/Argentina/Buenos_Aires', 'Argentina'],
+  ['UTC', 'UTC'],
+];
+
+// Ejemplos de los tres primeros enlaces; los que se añadan después, genéricos.
+const linkExamples = [
+  { label: 'Inscripción', url: 'https://www.start.gg/…' },
+  { label: 'Discord', url: 'https://discord.gg/…' },
+  { label: 'Bracket', url: 'https://challonge.com/…' },
+];
+const removeIcon =
+  '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>';
+---
+
+<AltaModal id={id} title="Proponer evento" endpoint="/api/alta/evento">
+  <Fragment slot="intro">
+    <p>
+      Propón un torneo, liga o quedada de la comunidad. Lo revisaremos antes de publicarlo y, una vez publicado, podréis
+      apuntar a los participantes desde su página.
+    </p>
+  </Fragment>
+
+  <div class="field">
+    <label for={`${id}-name`}>Nombre del evento</label>
+    <input id={`${id}-name`} name="name" required maxlength="80" />
+  </div>
+
+  <div class="field picker" data-picker>
+    <span class="label" id={`${id}-game-label`}>Juego</span>
+    <input type="hidden" name="game" value={selected?.value ?? ''} data-default={selected?.value ?? ''} />
+    <button
+      type="button"
+      class="picker__button"
+      aria-haspopup="listbox"
+      aria-expanded="false"
+      aria-labelledby={`${id}-game-label ${id}-game-current`}
+      aria-controls={`${id}-games`}
+      data-picker-button>
+      <img src={selected?.icon ?? ''} alt="" width="24" height="24" hidden={!selected} data-picker-icon />
+      <span id={`${id}-game-current`} class:list={['picker__current', { 'picker__current--empty': !selected }]} data-picker-text>
+        {selected?.label ?? 'Elige un juego'}
+      </span>
+      <svg class="picker__chevron" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"></path>
+      </svg>
+    </button>
+    <ul class="picker__list" id={`${id}-games`} role="listbox" aria-labelledby={`${id}-game-label`} tabindex="-1" hidden>
+      {
+        gameOptions.map((g) => (
+          <li
+            role="option"
+            id={`${id}-game-${g.value}`}
+            class="picker__option"
+            data-value={g.value}
+            data-icon={g.icon}
+            aria-selected={g.value === selected?.value ? "true" : "false"}>
+            <img src={g.icon} alt="" width="24" height="24" loading="lazy" />
+            <span>{g.label}</span>
+            <svg class="picker__check" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" d="m5 12 5 5 9-10"></path>
+            </svg>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="field" data-game-name hidden>
+    <label for={`${id}-gameName`}>¿Qué juego?</label>
+    <input id={`${id}-gameName`} name="gameName" maxlength="60" placeholder="Por ejemplo, Deadlock" />
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for={`${id}-start`}>Empieza</label>
+      <input id={`${id}-start`} name="startDate" type="date" required />
+    </div>
+    <div class="field">
+      <label for={`${id}-end`}>Termina</label>
+      <input id={`${id}-end`} name="endDate" type="date" required />
+    </div>
+    <div class="field">
+      <label for={`${id}-tz`}>Zona horaria</label>
+      <select id={`${id}-tz`} name="timezone">
+        {timezones.map(([tz, label]) => <option value={tz}>{label}</option>)}
+      </select>
+    </div>
+  </div>
+
+  <div class="field-row">
+    <div class="field">
+      <label for={`${id}-location`}>Lugar</label>
+      <input id={`${id}-location`} name="location" required maxlength="80" placeholder="Online, Madrid…" />
+    </div>
+    <div class="field">
+      <label for={`${id}-format`}>Formato (opcional)</label>
+      <input id={`${id}-format`} name="format" maxlength="80" placeholder="Doble eliminación, ladder…" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label for={`${id}-description`}>Descripción (opcional)</label>
+    <textarea id={`${id}-description`} name="description" maxlength="300" rows="2"></textarea>
+  </div>
+
+  <fieldset data-rows="official" data-max="10">
+    <legend>Canales oficiales de Twitch (opcional)</legend>
+    <template data-row>
+      <div class="row" data-row-item>
+        <input data-key="login" maxlength="100" autocomplete="off" placeholder="usuario o URL del canal" aria-label="Canal oficial" />
+        <button type="button" class="remove-row" aria-label="Quitar canal" data-remove-row set:html={removeIcon} />
+      </div>
+    </template>
+    <div class="rows" data-rows-list>
+      <div class="row" data-row-item>
+        <input data-key="login" maxlength="100" autocomplete="off" placeholder="usuario o URL del canal que retransmite" aria-label="Canal oficial" />
+        <button type="button" class="remove-row" aria-label="Quitar canal" data-remove-row set:html={removeIcon} />
+      </div>
+    </div>
+    <button type="button" class="add-row" data-add-row>+ Añadir canal</button>
+  </fieldset>
+
+  <fieldset data-rows="links" data-max="20">
+    <legend>Enlaces (opcional)</legend>
+    <template data-row>
+      <div class="row" data-row-item>
+        <input data-key="label" maxlength="40" placeholder="Texto" aria-label="Texto del enlace" />
+        <input data-key="url" type="url" placeholder="https://…" aria-label="Dirección del enlace" />
+        <button type="button" class="remove-row" aria-label="Quitar enlace" data-remove-row set:html={removeIcon} />
+      </div>
+    </template>
+    <div class="rows" data-rows-list>
+      {
+        linkExamples.map((l) => (
+          <div class="row" data-row-item>
+            <input data-key="label" maxlength="40" placeholder={l.label} aria-label="Texto del enlace" />
+            <input data-key="url" type="url" placeholder={l.url} aria-label="Dirección del enlace" />
+            <button type="button" class="remove-row" aria-label="Quitar enlace" data-remove-row set:html={removeIcon} />
+          </div>
+        ))
+      }
+    </div>
+    <button type="button" class="add-row" data-add-row>+ Añadir enlace</button>
+  </fieldset>
+
+  <fieldset data-rows="schedule" data-max="30">
+    <legend>Fechas clave (opcional)</legend>
+    <p class="hint">Para eventos de varios días: inicio de la ladder, el torneo final… La hora es opcional.</p>
+    <template data-row>
+      <div class="row row--date" data-row-item>
+        <input data-key="date" type="date" aria-label="Día" />
+        <input data-key="time" type="time" aria-label="Hora (opcional)" />
+        <input data-key="title" maxlength="80" placeholder="Qué pasa ese día" aria-label="Qué pasa ese día" />
+        <button type="button" class="remove-row" aria-label="Quitar fecha" data-remove-row set:html={removeIcon} />
+      </div>
+    </template>
+    <div class="rows" data-rows-list>
+      <div class="row row--date" data-row-item>
+        <input data-key="date" type="date" aria-label="Día" />
+        <input data-key="time" type="time" aria-label="Hora (opcional)" />
+        <input data-key="title" maxlength="80" placeholder="Por ejemplo, Torneo final" aria-label="Qué pasa ese día" />
+        <button type="button" class="remove-row" aria-label="Quitar fecha" data-remove-row set:html={removeIcon} />
+      </div>
+    </div>
+    <button type="button" class="add-row" data-add-row>+ Añadir fecha</button>
+  </fieldset>
+</AltaModal>
+
+<script>
+  import { bindOpeners, setupModal, setupRows } from '../scripts/alta';
+
+  document.querySelectorAll<HTMLDialogElement>('[data-alta-modal][data-endpoint="/api/alta/evento"]').forEach((dialog) => {
+    const form = dialog.querySelector('form')!;
+    const rows = Object.fromEntries(
+      [...dialog.querySelectorAll<HTMLElement>('[data-rows]')].map((el) => [el.dataset.rows!, setupRows(el)]),
+    );
+    const value = (name: string) => (form.elements.namedItem(name) as HTMLInputElement | RadioNodeList | null)?.value.trim() ?? '';
+
+    // Desplegable de juego con iconos: se usa como un <select> (ratón, flechas, Intro, Esc).
+    const picker = dialog.querySelector<HTMLElement>('[data-picker]')!;
+    const hidden = picker.querySelector<HTMLInputElement>('input[name="game"]')!;
+    const button = picker.querySelector<HTMLButtonElement>('[data-picker-button]')!;
+    const list = picker.querySelector<HTMLUListElement>('[role="listbox"]')!;
+    const options = [...list.querySelectorAll<HTMLLIElement>('[role="option"]')];
+    const icon = picker.querySelector<HTMLImageElement>('[data-picker-icon]')!;
+    const label = picker.querySelector<HTMLElement>('[data-picker-text]')!;
+    const gameName = dialog.querySelector<HTMLElement>('[data-game-name]')!;
+    let active = -1;
+
+    const select = (value: string) => {
+      const option = options.find((o) => o.dataset.value === value);
+      hidden.value = option ? value : '';
+      options.forEach((o) => o.setAttribute('aria-selected', String(o === option)));
+      icon.hidden = !option;
+      if (option) icon.src = option.dataset.icon!;
+      label.textContent = option ? option.textContent!.trim() : 'Elige un juego';
+      label.classList.toggle('picker__current--empty', !option);
+      // "Otro juego" pide el nombre del juego en texto libre.
+      gameName.hidden = value !== 'otro';
+    };
+    const highlight = (i: number) => {
+      active = i;
+      options.forEach((o, j) => o.classList.toggle('is-active', j === i));
+      options[i]?.scrollIntoView({ block: 'nearest' });
+      if (i >= 0) list.setAttribute('aria-activedescendant', options[i].id);
+    };
+    const open = () => {
+      list.hidden = false;
+      button.setAttribute('aria-expanded', 'true');
+      highlight(Math.max(0, options.findIndex((o) => o.dataset.value === hidden.value)));
+      list.focus();
+    };
+    const close = (focusButton = true) => {
+      list.hidden = true;
+      button.setAttribute('aria-expanded', 'false');
+      if (focusButton) button.focus();
+    };
+
+    button.addEventListener('click', () => (list.hidden ? open() : close()));
+    button.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'ArrowUp', 'Enter', ' '].includes(e.key)) {
+        e.preventDefault();
+        open();
+      }
+    });
+    list.addEventListener('keydown', (e) => {
+      const last = options.length - 1;
+      const moves: Record<string, number> = { ArrowDown: Math.min(last, active + 1), ArrowUp: Math.max(0, active - 1), Home: 0, End: last };
+      if (e.key in moves) {
+        e.preventDefault();
+        highlight(moves[e.key]);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        select(options[active].dataset.value!);
+        close();
+      } else if (e.key === 'Escape') {
+        // Solo cierra la lista, no la modal.
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+      } else if (e.key === 'Tab') {
+        close(false);
+      }
+    });
+    options.forEach((o, i) => {
+      o.addEventListener('mousemove', () => highlight(i));
+      o.addEventListener('click', () => {
+        select(o.dataset.value!);
+        close();
+      });
+    });
+    // Clic fuera: cierra la lista.
+    dialog.addEventListener('click', (e) => {
+      if (!list.hidden && !picker.contains(e.target as Node)) close(false);
+    });
+    dialog.addEventListener('cancel', (e) => {
+      if (!list.hidden) {
+        e.preventDefault();
+        close();
+      }
+    });
+    form.addEventListener('reset', () => setTimeout(() => select(hidden.dataset.default ?? '')));
+    select(hidden.value);
+
+    // La fecha de fin no puede ser anterior a la de inicio; si está vacía, se propone la misma.
+    const start = form.elements.namedItem('startDate') as HTMLInputElement;
+    const end = form.elements.namedItem('endDate') as HTMLInputElement;
+    start.addEventListener('change', () => {
+      end.min = start.value;
+      if (!end.value || end.value < start.value) end.value = start.value;
+    });
+
+    setupModal(dialog, {
+      onOpen: () => (form.elements.namedItem('name') as HTMLInputElement).focus(),
+      collect: () => {
+        if (!value('game')) {
+          open();
+          return 'Elige el juego del evento.';
+        }
+        const schedule = rows.schedule.values().filter((s) => s.date || s.title);
+        if (schedule.some((s) => !s.date || !s.title)) return 'Cada fecha clave necesita el día y qué pasa.';
+        const links = rows.links.values().filter((l) => l.label || l.url);
+        if (links.some((l) => !l.label || !l.url)) return 'Cada enlace necesita el texto y la dirección.';
+        return {
+          name: value('name'),
+          game: value('game'),
+          gameName: value('gameName'),
+          startDate: value('startDate'),
+          endDate: value('endDate'),
+          timezone: value('timezone'),
+          location: value('location'),
+          format: value('format'),
+          description: value('description'),
+          officialTwitch: rows.official.values().map((r) => r.login).filter(Boolean),
+          links,
+          schedule,
+        };
+      },
+      reset: () => Object.values(rows).forEach((r) => r.reset()),
+    });
+  });
+
+  bindOpeners();
+</script>
+
+<style>
+  .picker {
+    position: relative;
+  }
+
+  /* Botón con el aspecto de los demás campos. */
+  .picker__button {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    min-height: 44px;
+    padding: 7px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .picker__button:hover,
+  .picker__button[aria-expanded='true'],
+  .picker__button:focus-visible {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  .picker__button img,
+  .picker__option img {
+    flex: none;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    object-fit: contain;
+  }
+
+  .picker__current {
+    flex: 1;
+  }
+
+  .picker__current--empty {
+    color: var(--text-muted);
+  }
+
+  .picker__chevron {
+    flex: none;
+    color: var(--text-muted);
+    transition: transform 0.15s;
+  }
+
+  .picker__button[aria-expanded='true'] .picker__chevron {
+    transform: rotate(180deg);
+  }
+
+  .picker__list {
+    position: absolute;
+    z-index: 3;
+    top: calc(100% + 4px);
+    right: 0;
+    left: 0;
+    max-height: 320px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    list-style: none;
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  }
+
+  .picker__list:focus {
+    outline: none;
+  }
+
+  .picker__option {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .picker__option span {
+    flex: 1;
+  }
+
+  .picker__option.is-active {
+    background: var(--surface-2);
+  }
+
+  .picker__option[aria-selected='true'] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .picker__check {
+    flex: none;
+    visibility: hidden;
+  }
+
+  .picker__option[aria-selected='true'] .picker__check {
+    visibility: visible;
+  }
+
+  .rows {
+    display: grid;
+    gap: 8px;
+  }
+
+  /* Fechas clave: día y hora estrechos, el título ocupa el resto. */
+  .row--date > :global(input[type='date']) {
+    flex: 0 0 150px !important;
+  }
+
+  .row--date > :global(input[type='time']) {
+    flex: 0 0 110px !important;
+  }
+
+  @media (max-width: 520px) {
+    .row--date > :global(input[type='date']),
+    .row--date > :global(input[type='time']) {
+      flex: 1 1 40% !important;
+    }
+  }
+</style>

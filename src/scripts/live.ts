@@ -164,7 +164,7 @@ export function startLiveStatus(): void {
         empty.hidden = Boolean(lastSuccess === 0 && notice && !notice.hidden);
       } else {
         empty.textContent = empty.dataset.emptyText ?? '';
-        empty.hidden = scope === 'all' ? !(onlyLive && liveCount === 0) : shown.length > 0;
+        empty.hidden = scope === 'all' ? cards.length > 0 && !(onlyLive && liveCount === 0) : shown.length > 0;
       }
     }
     if (counter && data) {

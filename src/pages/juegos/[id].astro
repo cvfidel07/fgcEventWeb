@@ -32,7 +32,9 @@ const { game } = Astro.props;
       scope="game"
       categories={game.twitchCategories}
       emptyText={`Ahora mismo nadie está emitiendo ${game.name}.`}
-      eventsToggle>
+      eventsToggle
+      proposeEvent={{ game: game.id }}
+      addStreamers>
       <EventList events={eventsForTab(game.id)} emptyText={`Todavía no hay eventos de ${game.name}.`} />
     </LiveGrid>
   </main>

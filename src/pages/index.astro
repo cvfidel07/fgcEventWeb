@@ -17,7 +17,9 @@ import { todosTab } from '../config/tabs';
       participants={streamerCards}
       refreshSeconds={60}
       sort="last-live"
-      eventsToggle>
+      eventsToggle
+      proposeEvent={{}}
+      addStreamers>
       <EventList events={eventsForTab('todos')} emptyText="Todavía no hay eventos." showGame />
     </LiveGrid>
   </main>

@@ -1,0 +1,19 @@
+# Construye la web en cada pull request: si una solicitud de alta trae datos que no pasan la
+# validación de config/, el build falla y la pull request sale marcada en rojo.
+name: Validar configuración
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run build

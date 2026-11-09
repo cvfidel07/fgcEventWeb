@@ -20,6 +20,7 @@ interface HelixStream {
 interface HelixUser {
   id: string;
   login: string;
+  display_name: string;
   profile_image_url: string;
 }
 
@@ -32,6 +33,8 @@ interface HelixVideo {
 export interface TwitchUser {
   id: string;
   avatar: string;
+  /** Nombre con mayúsculas tal como lo muestra Twitch. */
+  displayName: string;
 }
 
 const HELIX_PAGE_SIZE = 100;
@@ -109,7 +112,9 @@ export async function getLiveStreams(env: TwitchEnv, logins: string[]): Promise<
 /** Id de usuario y foto de perfil de cada login. */
 export async function getUsers(env: TwitchEnv, logins: string[]): Promise<Record<string, TwitchUser>> {
   const users = await helix<HelixUser>(env, 'users', logins, 'login');
-  return Object.fromEntries(users.map((u) => [u.login.toLowerCase(), { id: u.id, avatar: u.profile_image_url }]));
+  return Object.fromEntries(
+    users.map((u) => [u.login.toLowerCase(), { id: u.id, avatar: u.profile_image_url, displayName: u.display_name }]),
+  );
 }
 
 const durationToMs = (d: string) =>

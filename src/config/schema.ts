@@ -28,11 +28,11 @@ const twitchLogin = z
 const xHandle = z
   .string()
   .transform((s) => s.replace(/^@/, ''))
-  .pipe(z.string().regex(/^[A-Za-z0-9_]{1,15}$/, 'Usuario de X no válido (sin @, máx. 15 caracteres)'));
+  .pipe(z.string().regex(/^[A-Za-z0-9_]{1,15}$/, 'Usuario de Twitter no válido (sin @, máx. 15 caracteres)'));
 
 const link = z.object({
   label: z.string().min(1),
-  url: z.url(),
+  url: z.url({ error: 'Dirección no válida (tiene que empezar por https://)' }),
 });
 
 const scheduleItem = z.object({
@@ -155,12 +155,13 @@ export const eventFileSchema = z
       links: z.array(link).default([]),
       schedule: z.array(scheduleItem).default([]),
     }),
-    participants: z
-      .array(participantEntry)
-      .min(1, 'Debe haber al menos un participante'),
+    /** Puede empezar vacía: los participantes se añaden después desde la página del evento. */
+    participants: z.array(participantEntry).default([]),
   })
   .superRefine((cfg, ctx) => {
-    if (cfg.event.endDate < cfg.event.startDate) {
+    // Solo si las dos fechas son válidas: si no, ya hay un error de formato.
+    const isDate = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+    if (isDate(cfg.event.startDate) && isDate(cfg.event.endDate) && cfg.event.endDate < cfg.event.startDate) {
       ctx.addIssue({
         code: 'custom',
         path: ['event', 'endDate'],

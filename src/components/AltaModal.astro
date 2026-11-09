@@ -1,0 +1,335 @@
+---
+// Carcasa común de los formularios de alta: modal con cabecera, campos (slot), contacto,
+// comentario, captcha y botones. La lógica está en src/scripts/alta.ts.
+import { TURNSTILE_SITE_KEY } from '../config/site';
+
+interface Props {
+  id: string;
+  title: string;
+  /** Function que recibe la solicitud (/api/alta/...). */
+  endpoint: string;
+  submitLabel?: string;
+}
+
+const { id, title, endpoint, submitLabel = 'Enviar solicitud' } = Astro.props;
+---
+
+<dialog class="modal" id={id} aria-labelledby={`${id}-title`} data-alta-modal data-endpoint={endpoint}>
+  <form class="modal__form">
+    <header class="modal__head">
+      <h2 class="modal__title display" id={`${id}-title`}>{title}</h2>
+      <button type="button" class="modal__close" aria-label="Cerrar" data-alta-close>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </header>
+
+    <div class="modal__body">
+      <div class="modal__intro muted"><slot name="intro" /></div>
+
+      <slot />
+
+      <div class="field-row">
+        <div class="field">
+          <label for={`${id}-contact`}>Tu Discord o email</label>
+          <input
+            id={`${id}-contact`}
+            name="contact"
+            required
+            maxlength="120"
+            autocomplete="email"
+            placeholder="usuario de Discord o tu@email.com"
+          />
+          <p class="hint">Solo para escribirte si tenemos dudas. No se publica.</p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for={`${id}-comment`}>Comentario (opcional)</label>
+        <textarea id={`${id}-comment`} name="comment" maxlength="1000" rows="2" placeholder="Cualquier cosa que debamos saber"
+        ></textarea>
+      </div>
+
+      <div class="modal__captcha" data-alta-captcha data-sitekey={TURNSTILE_SITE_KEY}></div>
+
+      <p class="modal__result" role="status" aria-live="polite" data-alta-result hidden></p>
+    </div>
+
+    <footer class="modal__foot">
+      <button type="button" class="btn" data-alta-close>Cancelar</button>
+      <slot name="actions" />
+      <button type="submit" class="btn btn--primary" data-alta-submit>{submitLabel}</button>
+    </footer>
+  </form>
+</dialog>
+
+<style>
+  .modal {
+    width: min(640px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 24px 64px rgb(0 0 0 / 0.5);
+  }
+
+  .modal[open] {
+    display: flex;
+  }
+
+  .modal::backdrop {
+    background: rgb(0 0 0 / 0.65);
+    backdrop-filter: blur(3px);
+  }
+
+  .modal__form {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .modal__head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .modal__title {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 1.1;
+  }
+
+  .modal__close {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .modal__close:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .modal__body {
+    display: grid;
+    gap: 18px;
+    padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal__intro :global(p) {
+    margin: 0;
+  }
+
+  .modal__intro:empty {
+    display: none;
+  }
+
+  .modal__foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .modal__captcha:empty {
+    display: none;
+  }
+
+  .modal__result {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-2);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .modal__result[data-state='ok'] {
+    border-color: var(--accent);
+  }
+
+  .modal__result[data-state='error'] {
+    border-color: var(--live);
+  }
+
+  /* Campos (también los de los slots de cada formulario). */
+  .modal :global(.field) {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .modal :global(.field-row) {
+    display: grid;
+    gap: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  }
+
+  .modal :global(label),
+  .modal :global(.label) {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .modal :global(.hint) {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .modal :global(input:not([type='radio'])),
+  .modal :global(select),
+  .modal :global(textarea) {
+    width: 100%;
+    min-width: 0;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+
+  .modal :global(textarea) {
+    resize: vertical;
+  }
+
+  .modal :global(input:focus),
+  .modal :global(select:focus),
+  .modal :global(textarea:focus) {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  .modal :global(input:disabled) {
+    opacity: 0.6;
+  }
+
+  .modal :global(fieldset) {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .modal :global(legend) {
+    margin-bottom: 6px;
+    padding: 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* Botones. */
+  .modal :global(.btn) {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 9px 16px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .modal :global(.btn:hover) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .modal :global(.btn--primary) {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .modal :global(.btn--primary:hover) {
+    background: color-mix(in srgb, var(--accent) 85%, #fff);
+    color: var(--accent-ink);
+  }
+
+  .modal :global(.btn:disabled) {
+    opacity: 0.6;
+    cursor: wait;
+  }
+
+  /* Botón de texto para añadir filas ("+ Añadir enlace"). */
+  .modal :global(.add-row) {
+    justify-self: start;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .modal :global(.add-row:hover) {
+    text-decoration: underline;
+  }
+
+  /* Filas de las listas dinámicas: campos y botón de quitar. */
+  .modal :global(.row) {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .modal :global(.row > *:not(.remove-row)) {
+    flex: 1 1 0;
+  }
+
+  .modal :global(.remove-row) {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .modal :global(.remove-row:hover) {
+    background: var(--surface-2);
+    color: var(--live);
+  }
+
+  @media (max-width: 520px) {
+    .modal :global(.row) {
+      flex-wrap: wrap;
+    }
+
+    .modal :global(.row > *:not(.remove-row)) {
+      flex-basis: calc(100% - 40px);
+    }
+  }
+</style>

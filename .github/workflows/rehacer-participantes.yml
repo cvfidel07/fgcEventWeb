@@ -1,0 +1,33 @@
+# Tras cada cambio en los eventos de main (por ejemplo, al fusionar una solicitud de participantes),
+# rehace las demás solicitudes de participantes pendientes sobre el main nuevo para que no queden
+# en conflicto. Ver scripts/rehacer-participantes.mjs.
+name: Rehacer solicitudes de participantes
+
+on:
+  push:
+    branches: [main]
+    paths: ['config/events/**']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Nunca dos a la vez: la segunda espera a la primera.
+concurrency: rehacer-participantes
+
+jobs:
+  rehacer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: node scripts/rehacer-participantes.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}

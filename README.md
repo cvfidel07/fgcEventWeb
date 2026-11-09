@@ -48,6 +48,35 @@ Los dos admiten `champions` (`["Ahri", "Darius"]`). Las horas de `schedule` se e
 
 Si algún archivo tiene un error, `npm run build` falla y dice qué archivo y qué campo corregir, así que una config rota nunca llega a publicarse.
 
+## Formularios de alta
+
+Cualquiera puede pedir altas desde la web, en modales que se abren desde la barra de cada listado:
+
+- **Añadir streamer** (en las pestañas): uno o varios canales de Twitch.
+- **Proponer evento** (con el listado de eventos a la vista): se crea sin participantes.
+- **Añadir participante** (en la página de un evento): con o sin canal de Twitch; si ya están en la web, se eligen de las sugerencias.
+
+Nada se publica directamente: cada solicitud abre una pull request en este repositorio con los cambios en `config/`, y se publica al fusionarla. Quien la envía deja su Discord o email, que solo aparece en la pull request y en el aviso de Discord.
+
+Antes de abrirla, las Functions de [functions/api/alta/](functions/api/alta/) comprueban:
+
+- el captcha de Cloudflare Turnstile;
+- los datos, con los mismos esquemas que el build;
+- que los canales existen en Twitch;
+- que no están ya registrados ni pendientes en otra pull request.
+
+Si se apuntan a un evento participantes con canal que aún no están en el registro, la misma pull request los da de alta. Cada solicitud se avisa en Discord con el enlace a su pull request. En cada pull request, la acción [Validar configuración](.github/workflows/validar-config.yml) construye la web: si algo no pasa la validación, sale en rojo. Y como todas las solicitudes de participantes de un evento añaden al final de la misma lista, al fusionar una la acción [Rehacer solicitudes de participantes](.github/workflows/rehacer-participantes.yml) vuelve a crear las demás sobre `main` para que no queden en conflicto.
+
+Configuración:
+
+| Dónde | Qué |
+| --- | --- |
+| [src/config/site.ts](src/config/site.ts) | `TURNSTILE_SITE_KEY`, la clave pública del widget de Turnstile |
+| Secretos del proyecto en Cloudflare | `TURNSTILE_SECRET` (clave secreta del widget), `GITHUB_TOKEN` (token con permiso de escritura en el contenido y las pull requests de este repositorio) y `DISCORD_WEBHOOK_URL` (webhook del canal de avisos; sin él, no se avisa) |
+| [wrangler.toml](wrangler.toml) | `GITHUB_REPO`, el repositorio donde se abren las pull requests |
+
+En local, `FORMS_DRY_RUN=1` en `.dev.vars` hace que el formulario muestre la pull request que habría abierto en vez de abrirla (añadir participantes necesita aun así `GITHUB_TOKEN` para leer el evento). Para que el captcha funcione en `localhost`, añade `localhost` a los dominios del widget en Cloudflare.
+
 ## Desarrollo
 
 Requiere Node 22.23 o superior.

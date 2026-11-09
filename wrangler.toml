@@ -8,3 +8,7 @@ compatibility_date = "2026-10-01"
 [[kv_namespaces]]
 binding = "LAST_LIVE"
 id = "15889ba291254337b506f2e2fac60562"
+
+# Repositorio donde los formularios de alta abren sus pull requests (el token va en GITHUB_TOKEN).
+[vars]
+GITHUB_REPO = "cvfidel07/fgcEventWeb"

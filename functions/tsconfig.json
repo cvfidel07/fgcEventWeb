@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["./**/*.ts", "../server/**/*.ts", "../src/lib/live-types.ts"]
+  "include": ["./**/*.ts", "../server/**/*.ts", "../src/lib/live-types.ts", "../src/lib/forms.ts", "../src/config/schema.ts", "../src/config/fonts.ts"]
 }

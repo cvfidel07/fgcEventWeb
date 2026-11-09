@@ -19,7 +19,9 @@ import { otrosTab } from '../config/tabs';
       scope="other"
       categories={configuredCategories}
       emptyText="Ahora mismo nadie está emitiendo otros juegos."
-      eventsToggle>
+      eventsToggle
+      proposeEvent={{ game: 'otro' }}
+      addStreamers>
       <EventList events={eventsForTab('otros')} emptyText="Todavía no hay eventos de otros juegos." />
     </LiveGrid>
   </main>
