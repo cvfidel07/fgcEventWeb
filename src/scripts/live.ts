@@ -1,6 +1,19 @@
 import type { LiveResponse, LiveStream } from '../lib/live-types';
 
 const viewersFmt = new Intl.NumberFormat('es-ES');
+const relativeFmt = new Intl.RelativeTimeFormat('es-ES', { numeric: 'auto' });
+
+/** "hace 5 minutos", "ayer", "hace 3 semanas"… */
+function timeAgo(iso: string): string {
+  const min = Math.round((Date.parse(iso) - Date.now()) / 60_000);
+  if (min > -60) return relativeFmt.format(Math.min(min, -1), 'minute');
+  const h = Math.round(min / 60);
+  if (h > -24) return relativeFmt.format(h, 'hour');
+  const d = Math.round(h / 24);
+  if (d > -14) return relativeFmt.format(d, 'day');
+  if (d > -60) return relativeFmt.format(Math.round(d / 7), 'week');
+  return relativeFmt.format(Math.round(d / 30), 'month');
+}
 
 function duration(ms: number): string {
   const min = Math.max(0, Math.floor(ms / 60_000));
@@ -27,6 +40,7 @@ export function startLiveStatus(): void {
   const empty = document.querySelector<HTMLElement>('[data-live-empty]');
   const banner = document.querySelector<HTMLElement>('[data-official-banner]');
   const intervalMs = Number(grid.dataset.refresh || 60) * 1000;
+  const byLastLive = grid.dataset.sort === 'last-live';
 
   let data: LiveResponse | null = null;
   let lastSuccess = 0;
@@ -38,6 +52,7 @@ export function startLiveStatus(): void {
   const OFFICIAL_ROTATE_MS = 5000;
 
   const isLive = (card: HTMLElement) => Boolean(data?.streams[card.dataset.twitch ?? '']);
+  const lastLive = (card: HTMLElement) => Date.parse(data?.lastLive?.[card.dataset.twitch ?? ''] ?? '') || 0;
 
   function renderCard(card: HTMLElement): void {
     const login = card.dataset.twitch;
@@ -56,6 +71,13 @@ export function startLiveStatus(): void {
       if (thumb.getAttribute('src') !== src) thumb.src = src;
       info.querySelector('[data-live-title]')!.textContent = stream.title;
       info.querySelector('[data-live-meta]')!.textContent = streamMeta(stream);
+    }
+
+    const last = card.querySelector<HTMLElement>('[data-last-live]');
+    const lastIso = data?.lastLive?.[login];
+    if (last) {
+      last.hidden = Boolean(stream) || !lastIso;
+      if (!last.hidden) last.textContent = `Último directo ${timeAgo(lastIso!)}`;
     }
 
     // Solo se sustituyen las iniciales: un avatar puesto en la config tiene prioridad.
@@ -78,9 +100,12 @@ export function startLiveStatus(): void {
   function render(): void {
     cards.forEach(renderCard);
 
-    // En directo primero; dentro de cada grupo se mantiene el orden alfabético.
+    // En directo primero; los offline, por última emisión si se pide. Si no, orden alfabético.
     const sorted = [...cards].sort(
-      (a, b) => Number(isLive(b)) - Number(isLive(a)) || baseOrder.get(a)! - baseOrder.get(b)!,
+      (a, b) =>
+        Number(isLive(b)) - Number(isLive(a)) ||
+        (byLastLive && !isLive(a) ? lastLive(b) - lastLive(a) : 0) ||
+        baseOrder.get(a)! - baseOrder.get(b)!,
     );
     const current = [...grid!.children];
     if (sorted.some((card, i) => current[i] !== card)) grid!.append(...sorted);

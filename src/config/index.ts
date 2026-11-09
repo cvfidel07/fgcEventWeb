@@ -122,6 +122,11 @@ if (errors.length > 0) {
   throw new Error(`La configuración no es válida:\n\n${errors.join('\n\n')}`);
 }
 
+/** Todos los streamers del registro como tarjetas, en orden alfabético. */
+export const streamerCards: Participant[] = streamers
+  .map((s) => ({ id: s.id, name: s.name, twitch: s.twitch, x: s.x, avatar: s.avatar, champions: [] }))
+  .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+
 /** Todos los canales que hay que consultar en Twitch: streamers y canales oficiales. */
 export const allTwitchLogins = [
   ...new Set([...streamers.map((s) => s.twitch), ...events.flatMap((e) => e.event.officialTwitch)]),

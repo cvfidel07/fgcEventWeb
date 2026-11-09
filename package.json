@@ -5,9 +5,9 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "dev:full": "astro build && wrangler pages dev",
+    "dev:full": "astro build && wrangler pages dev --kv LAST_LIVE",
     "build": "astro build",
-    "preview": "wrangler pages dev",
+    "preview": "wrangler pages dev --kv LAST_LIVE",
     "check": "astro check && tsc -p functions"
   },
   "dependencies": {

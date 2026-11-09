@@ -1,12 +1,13 @@
-import { getAvatars, getLiveStreams, type TwitchEnv } from '../../server/twitch';
+import { updateLastLive, type LastLiveEnv } from '../../server/last-live';
+import { getLiveStreams, getUsers, type TwitchUser } from '../../server/twitch';
 import type { ChannelsFile, LiveResponse } from '../../src/lib/live-types';
 
-interface Env extends TwitchEnv {
+interface Env extends LastLiveEnv {
   ASSETS: Fetcher;
 }
 
 const LIVE_TTL_S = 60;
-const AVATARS_TTL_MS = 24 * 60 * 60 * 1000;
+const USERS_TTL_MS = 24 * 60 * 60 * 1000;
 
 // La lista de canales la genera el build (ya validada) en /data/canales.json.
 // No cambia hasta el siguiente despliegue, así que se lee una vez por instancia.
@@ -23,7 +24,7 @@ async function getLogins(env: Env, request: Request): Promise<string[]> {
 
 // Caché en memoria de la instancia. La Cache API del edge se usa además cuando está disponible.
 let memo: { body: LiveResponse; expiresAt: number } | null = null;
-let avatarsMemo: { value: Record<string, string>; expiresAt: number } | null = null;
+let usersMemo: { value: Record<string, TwitchUser>; expiresAt: number } | null = null;
 
 const json = (body: unknown, status: number, maxAge: number) =>
   new Response(JSON.stringify(body), {
@@ -56,17 +57,23 @@ export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil
 
   try {
     const logins = await getLogins(env, request);
-    const [streams, avatars] = await Promise.all([
+    const [streams, users] = await Promise.all([
       getLiveStreams(env, logins),
-      avatarsMemo && avatarsMemo.expiresAt > Date.now()
-        ? avatarsMemo.value
-        : getAvatars(env, logins).then((value) => {
-            avatarsMemo = { value, expiresAt: Date.now() + AVATARS_TTL_MS };
+      usersMemo && usersMemo.expiresAt > Date.now()
+        ? usersMemo.value
+        : getUsers(env, logins).then((value) => {
+            usersMemo = { value, expiresAt: Date.now() + USERS_TTL_MS };
             return value;
           }),
     ]);
+    const lastLive = await updateLastLive(env, logins, Object.keys(streams), users, waitUntil);
 
-    const body: LiveResponse = { updatedAt: new Date().toISOString(), streams, avatars };
+    const body: LiveResponse = {
+      updatedAt: new Date().toISOString(),
+      streams,
+      avatars: Object.fromEntries(Object.entries(users).map(([login, u]) => [login, u.avatar])),
+      lastLive,
+    };
     memo = { body, expiresAt: Date.now() + LIVE_TTL_S * 1000 };
 
     const res = json(body, 200, LIVE_TTL_S);

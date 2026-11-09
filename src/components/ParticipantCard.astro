@@ -4,9 +4,11 @@ import type { Participant } from '../config/schema';
 
 interface Props {
   participant: Participant;
+  /** Muestra cuándo emitió por última vez si está offline (lo rellena el script). */
+  showLastLive?: boolean;
 }
 
-const { participant: p } = Astro.props;
+const { participant: p, showLastLive = false } = Astro.props;
 
 const initials = p.name
   .split(/\s+/)
@@ -34,6 +36,7 @@ const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x
     <div class="card__id">
       <h3 class="card__name">{p.name}</h3>
       <p class="card__login muted">{handles.join(' · ')}</p>
+      {showLastLive && p.twitch && <p class="card__last muted" data-last-live hidden />}
     </div>
   </div>
 
@@ -151,6 +154,11 @@ const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x
     margin: 0;
     font-size: 1.05rem;
     overflow-wrap: anywhere;
+  }
+
+  .card__last {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
   }
 
   .card__login {

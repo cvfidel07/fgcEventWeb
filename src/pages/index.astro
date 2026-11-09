@@ -1,20 +1,20 @@
 ---
-// Portada provisional hasta la fase 2, que la sustituye por la pestaña "Todos".
 import Base from '../layouts/Base.astro';
-import { events } from '../config';
+import SiteHeader from '../components/SiteHeader.astro';
+import LiveGrid from '../components/LiveGrid.astro';
+import { streamerCards } from '../config';
 ---
 
-<Base title="FGC Spain Live">
-  <main class="section container">
-    <h1 class="section-title">Eventos</h1>
-    <ul>
-      {
-        events.map((ev) => (
-          <li>
-            <a href={`/eventos/${ev.slug}`}>{ev.event.name}</a>
-          </li>
-        ))
-      }
-    </ul>
+<Base title="FGC Spain Live" description="Quién está en directo en la FGC española">
+  <SiteHeader tagline="Quién está en directo en la FGC española" />
+
+  <main>
+    <LiveGrid
+      title="Todos"
+      headingId="todos-title"
+      participants={streamerCards}
+      refreshSeconds={60}
+      sort="last-live"
+    />
   </main>
 </Base>

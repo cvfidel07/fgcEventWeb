@@ -49,7 +49,7 @@ Requiere Node 22.23 o superior.
 ```sh
 npm install
 npm run dev        # solo la web, en http://localhost:4321 (sin estado en directo)
-npm run dev:full   # web + función /api/live, en http://localhost:8788
+npm run dev:full   # web + función /api/live (con KV simulado), en http://localhost:8788
 npm run build      # genera dist/ y valida la config
 npm run check      # comprobación de tipos (web y función)
 ```

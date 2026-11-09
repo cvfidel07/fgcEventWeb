@@ -133,12 +133,13 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - **Hecho cuando:** `/eventos/la-perrera-2xko` se ve y funciona igual que la web actual.
 - **Resultado:** HTML de la vista del evento idéntico al de antes de migrar. `/api/live` lee los canales de `/data/canales.json`, generado en el build. La portada `/` es provisional (lista de eventos) hasta la fase 2.
 
-### Fase 2 — API e inicio
+### Fase 2 — API e inicio ✅
 
 - `/api/live` consulta a todos los streamers del registro y devuelve el `game_id` de cada directo.
 - Registro de la última emisión en KV, con relleno inicial desde `helix/videos`.
 - Página "Todos" con todos los streamers, offline ordenados por última emisión, y el filtro "Solo en directo".
 - **Hecho cuando:** "Todos" muestra a todos, con su estado en directo en menos de 2 minutos, como ahora, y los offline en orden de última emisión.
+- **Resultado:** `/api/live` devuelve `gameId` y `lastLive`. La última emisión se guarda en KV (binding `LAST_LIVE`) solo cuando alguien empieza o termina un directo, y como mucho cada 15 minutos mientras haya alguien en directo. Los VOD se consultan a 5 streamers por refresco. Sin el binding, el registro vive solo en memoria. En local, `npm run dev:full` simula KV.
 
 ### Fase 3 — Pestañas por juego y "Otros"
 
@@ -161,6 +162,7 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - Logo y favicon propios de la plataforma.
 - Pie de página con aviso legal: web de la comunidad sin relación oficial con las editoras, y las marcas pertenecen a sus dueños.
 - Redirección desde la web antigua: el proyecto `fgc-event-web` pasa a publicar una rama mínima que solo contiene un `_redirects` hacia `fgcspainlive.pages.dev/eventos/la-perrera-2xko`. Así los enlaces compartidos durante el evento siguen llevando a La Perrera.
+- **Antes de fusionar:** crear el namespace de KV en Cloudflare y enlazarlo al proyecto `fgcspainlive` con el nombre `LAST_LIVE`. Hoy `wrangler.toml` lleva el nombre del proyecto antiguo (`fgc-event-web`); hay que revisar si Pages lo aplica al proyecto nuevo o si el binding se configura en el panel.
 - **Hecho cuando:** se fusiona en `main` y se publica.
 
 ### Fase 6a — Formularios de solicitud, moderados en GitHub (más adelante)
