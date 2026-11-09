@@ -1,6 +1,6 @@
 # FGC España Live — Plan de trabajo
 
-9 nov 2026 · @cvfidel07 · Estado: en revisión
+9 nov 2026 · @cvfidel07 · Estado: en producción desde el 9 nov 2026 (fases 0-5)
 
 ## Resumen
 
@@ -156,7 +156,7 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - Los eventos finalizados siguen en el listado, mostrando su fecha de finalización.
 - **Resultado:** el botón cambia la rejilla por el listado y la vista queda en la URL (`/juegos/2xko#eventos`). El estado de cada evento se calcula en el navegador, así que un evento pasa de "próximo" a "en curso" sin redesplegar. Probado con eventos de prueba en los tres estados.
 
-### Fase 5 — Temas por juego y pulido (en curso)
+### Fase 5 — Temas por juego y pulido ✅
 
 **Hecho:** campo `theme` en cada juego (colores que sustituyen a los de la web; los que falten toman el valor por defecto), tema del juego en sus pestañas y en sus eventos (con prioridad para el `accentColor` del evento), campo `icon` para el logo de cada pestaña, `headerImage` para el fondo de la cabecera y aviso legal en el pie de todas las páginas.
 
@@ -198,7 +198,8 @@ Ideas por juego:
 - Pie de página con aviso legal: web de la comunidad sin relación oficial con las editoras, y las marcas pertenecen a sus dueños.
 - Redirección desde la web antigua: el proyecto `fgc-event-web` pasa a publicar una rama mínima que solo contiene un `_redirects` hacia `fgcspainlive.pages.dev/eventos/la-perrera-2xko`. Así los enlaces compartidos durante el evento siguen llevando a La Perrera.
 - ~~**Antes de fusionar:** crear el namespace de KV y enlazarlo como `LAST_LIVE`.~~ Hecho: namespace `fgcspainlive-last-live`, enlazado en `wrangler.toml` (que ahora lleva el nombre del proyecto, `fgcspainlive`).
-- Redirección de la web antigua preparada en la rama `redirect/la-perrera`: tras fusionar, cambiar la rama de producción de `fgc-event-web` a esa rama.
+- ~~Redirección de la web antigua.~~ Hecho: el proyecto `fgc-event-web` publica la rama `redirect/la-perrera`, que envía cualquier dirección a `/eventos/la-perrera-2xko/`.
+- **Publicado el 9 nov 2026:** `feat/plataforma-multijuego` fusionada en `main`. A partir de aquí, cada push a `main` publica en `fgcspainlive.pages.dev`.
 - **Hecho cuando:** se fusiona en `main` y se publica.
 
 ### Fase 6a — Formularios de solicitud, moderados en GitHub (más adelante)
