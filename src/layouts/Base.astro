@@ -1,7 +1,13 @@
 ---
 import '@fontsource-variable/archivo/wdth-italic.css';
+import '@fontsource/anton/400.css';
+import '@fontsource/big-shoulders-display/900';
+import '@fontsource/titan-one/400.css';
+import '@fontsource/exo-2/900-italic.css';
+import '@fontsource/permanent-marker/400.css';
 import '../styles/global.css';
 import type { Theme } from '../config/schema';
+import { titleFonts } from '../config/fonts';
 
 interface Props {
   title: string;
@@ -14,7 +20,8 @@ interface Props {
 
 const { title, description, theme = {}, legal } = Astro.props;
 
-const { scheme, ...colors } = theme;
+const { scheme, titleFont, ...colors } = theme;
+const font = titleFont ? titleFonts[titleFont] : undefined;
 
 const tokens: Record<keyof typeof colors, string> = {
   accent: '--accent',
@@ -31,6 +38,9 @@ const tokens: Record<keyof typeof colors, string> = {
 const style = [
   ...Object.entries(colors).map(([key, value]) => `${tokens[key as keyof typeof colors]}: ${value}`),
   ...(scheme ? [`color-scheme: ${scheme}`] : []),
+  ...(font
+    ? [`--font-title: ${font.family}`, `--font-title-weight: ${font.weight}`, `--font-title-style: ${font.style}`]
+    : []),
 ].join('; ');
 ---
 

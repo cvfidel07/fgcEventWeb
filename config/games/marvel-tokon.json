@@ -6,6 +6,7 @@
   "headerImageOpacity": 0.7,
   "icon": "/icons/tokon.webp",
   "theme": {
+    "titleFont": "titan-one",
     "scheme": "light",
     "accent": "#1a74b0",
     "accentInk": "#ffffff",

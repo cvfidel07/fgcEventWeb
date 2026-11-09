@@ -6,6 +6,7 @@
   "headerImageOpacity": 0.4,
   "icon": "/icons/sf6.webp",
   "theme": {
+    "titleFont": "anton",
     "accent": "#f96b05",
     "accentInk": "#060b1e",
     "glow": "#3556e1",

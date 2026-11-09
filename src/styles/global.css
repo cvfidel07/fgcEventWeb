@@ -66,11 +66,11 @@ a {
 
 .section-title {
   margin: 0 0 16px;
-  font-family: var(--font-display);
+  font-family: var(--font-title, var(--font-display));
   font-size: 1.2rem;
   font-stretch: 115%;
-  font-style: italic;
-  font-weight: 800;
+  font-style: var(--font-title-style, italic);
+  font-weight: var(--font-title-weight, 800);
   text-transform: uppercase;
 }
 

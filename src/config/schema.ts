@@ -1,4 +1,5 @@
 import { z } from 'astro/zod';
+import { titleFonts, type TitleFont } from './fonts';
 
 const isoDate = z.iso.date({ error: 'Usa el formato AAAA-MM-DD' });
 const hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Usa el formato HH:MM (24 h)');
@@ -50,6 +51,8 @@ const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Usa un color hexadecimal
 const themeSchema = z.strictObject({
   /** "light" para temas de fondo claro: rótulos en color de texto y controles del navegador claros. */
   scheme: z.enum(['dark', 'light']).optional(),
+  /** Fuente de los títulos de sección, parecida a la del logo (ver src/config/fonts.ts). */
+  titleFont: z.enum(Object.keys(titleFonts) as [TitleFont, ...TitleFont[]]).optional(),
   accent: hexColor.optional(),
   /** Texto sobre el color de acento (botones rellenos). */
   accentInk: hexColor.optional(),

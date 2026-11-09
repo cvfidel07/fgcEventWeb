@@ -6,6 +6,7 @@
   "headerImageOpacity": 0.4,
   "icon": "/icons/avatar-legends.webp",
   "theme": {
+    "titleFont": "permanent-marker",
     "accent": "#76c8f4",
     "accentInk": "#2a1607",
     "glow": "#e89c2c",
