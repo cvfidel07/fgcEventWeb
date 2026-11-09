@@ -1,4 +1,4 @@
-# FGC Spain Live
+# FGC España Live
 
 Web de referencia de la FGC: qué streamers están en directo en Twitch, por juego, y las páginas de los eventos de la comunidad.
 

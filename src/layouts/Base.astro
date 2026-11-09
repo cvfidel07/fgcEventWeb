@@ -52,8 +52,9 @@ const style = [
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <meta name="theme-color" content={theme.bg ?? '#0a0d0b'} />
-    <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- La versión en la URL obliga a los navegadores a olvidar el icono guardado; súbela al cambiarlo. -->
+    <link rel="icon" href="/favicon.png?v=2" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
   </head>
   <body style={style || undefined} data-scheme={scheme}>
     <!-- Ocupa al menos toda la pantalla: el pie siempre queda por debajo, aunque no haya contenido. -->
@@ -64,7 +65,7 @@ const style = [
     <footer class="footer">
       <div class="container">
         <p>
-          FGC Spain Live es una web hecha por y para la comunidad, sin relación oficial con los desarrolladores ni
+          FGC España Live es una web hecha por y para la comunidad, sin relación oficial con los desarrolladores ni
           editores de los juegos. Los nombres y logotipos de los juegos son marcas de sus respectivos propietarios.
         </p>
         {legal && <p>{legal}</p>}

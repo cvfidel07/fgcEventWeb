@@ -1,10 +1,10 @@
-# FGC Spain Live — Plan de trabajo
+# FGC España Live — Plan de trabajo
 
 9 nov 2026 · @cvfidel07 · Estado: en revisión
 
 ## Resumen
 
-La web de La Perrera 2XKO pasa a ser **FGC Spain Live** (`fgcspainlive.pages.dev`), una web de referencia de la FGC con varios juegos.
+La web de La Perrera 2XKO pasa a ser **FGC España Live** (`fgcspainlive.pages.dev`), una web de referencia de la FGC con varios juegos.
 
 - **Todos (inicio):** todos los streamers configurados, con el filtro "Solo en directo" que ya existe. Primero los que están en directo y después los offline, ordenados por su última emisión, de la más reciente a la más antigua.
 - **Pestaña por juego configurado:** solo los streamers que están en directo en esa categoría de Twitch.
@@ -173,7 +173,7 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 | Todos (no es juego) | Punto rojo de "en directo" (CSS), 5 s encendido y un parpadeo | Fondo negro, rojo de directo a la izquierda y acento morado de Twitch `#9146ff` |
 | Otros (no es juego) | `/logos/otros.webp` (máquina recreativa, 180 px) | Morado `#7b32c8` a la izquierda, negro a la derecha y acento rosa `#f02b85` |
 
-**Pendiente de material o decisiones:** logo y favicon propios y texto de descripción de la cabecera. Los iconos de las pestañas ya están. Las texturas de fondo pasan a la fase 7, después del pase a producción.
+**Pendiente de material o decisiones:** texto de descripción de la cabecera. Ya están los iconos de las pestañas y el logo de FGC España Live (versiones de letras blancas y negras en public/brand/, el mando como favicon). Las texturas de fondo pasan a la fase 7, después del pase a producción.
 
 **Texturas o fondos por juego → fase 7.** Se probó una primera versión (SVG generados por código: papel, pintura, trama de cómic, cadenas y símbolos de los elementos, con opacidad de 0.05 a 0.08) y no convenció, así que se deshizo. Las ideas siguen aquí para retomarlas.
 
@@ -272,7 +272,7 @@ Cada juego con una textura sutil detrás del contenido (ideas y referencias en l
 
 | Tema | Decisión |
 | --- | --- |
-| Nombre y URL | FGC Spain Live, en el proyecto de Pages `fgcspainlive` (`fgcspainlive.pages.dev`) |
+| Nombre y URL | FGC España Live, en el proyecto de Pages `fgcspainlive` (`fgcspainlive.pages.dev`) |
 | Juegos iniciales | 2XKO, Street Fighter 6, Guilty Gear Strive, Marvel Tōkon, Tekken 8 y Avatar Legends |
 | Offline | Solo en "Todos", ordenados por última emisión |
 | Vista de evento | Todos los participantes, emitan lo que emitan |

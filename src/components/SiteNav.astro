@@ -31,6 +31,21 @@ const artStyle = art
       .join('; ')
   : undefined;
 
+// Logo de la cabecera: "stacked" (mando con el texto en bloque) o "text" (solo el texto, del alto
+// de la fila). Cada uno tiene versión de letras blancas (temas oscuros) y negras (temas claros).
+const LOGO: 'stacked' | 'text' = 'text';
+const logos = {
+  stacked: { dark: '/brand/logo-dark.webp', light: '/brand/logo-light.webp', width: 404, height: 240, display: 100 },
+  text: { dark: '/brand/logo-text-dark.webp', light: '/brand/logo-text-light.webp', width: 1037, height: 120, display: 44 },
+};
+const logo = logos[LOGO];
+// Al hacer scroll el logo se encoge hasta caber en la fila fija (44px).
+const logoStyle = [
+  `--logo-height: ${logo.display}px`,
+  `--logo-ratio: ${logo.width / logo.height}`,
+  `--logo-stuck-scale: ${Math.min(1, 44 / logo.display)}`,
+].join('; ');
+
 // Icono provisional para las pestañas que aún no tienen el suyo.
 const PLACEHOLDER_ICON = '/icons/placeholder.svg';
 
@@ -48,8 +63,11 @@ const tabs = [
   {header?.rec && <div class="site__rec" aria-hidden="true" />}
 
   <div class="site__bar">
-    <div class="site__head">
-      <a class="site__brand display" href="/">FGC Spain Live</a>
+    <div class="site__head" style={logoStyle}>
+      <a class="site__brand" href="/" aria-label="FGC España Live, inicio">
+        <img class="site__logo site__logo--dark" src={logo.dark} alt="" width={logo.width} height={logo.height} />
+        <img class="site__logo site__logo--light" src={logo.light} alt="" width={logo.width} height={logo.height} />
+      </a>
       <slot />
     </div>
 
@@ -242,27 +260,53 @@ const tabs = [
     padding-left: max(var(--gutter), calc((100% - var(--max-width)) / 2 + var(--gutter)));
   }
 
+  /*
+   * El logo es más alto que la fila sin cambiar su alto: va posicionado desde abajo y sube por el
+   * espacio libre de encima. Al hacer scroll solo queda a la vista la fila de pestañas, así que el
+   * logo se encoge para caber en ella. Su alto y proporción llegan como variables (ver LOGO).
+   */
   .site__head {
+    position: relative;
     flex: none;
-    padding-bottom: 6px;
+    width: calc(var(--logo-height) * var(--logo-ratio));
+    height: 44px;
+    margin-bottom: 6px;
   }
 
   .site__brand {
-    display: inline-block;
-    color: #fff;
-    font-size: clamp(1.75rem, 4vw, 2.75rem);
-    line-height: 1;
-    text-decoration: none;
-    paint-order: stroke fill;
-    text-shadow: 0 3px 0 #000;
-    -webkit-text-stroke: 0.08em #000;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    display: block;
+    height: var(--logo-height);
+    transform-origin: left bottom;
+    transition: transform 0.2s ease;
   }
 
-  /* Sobre fondos claros, el rótulo blanco con contorno se ve hueco: se pinta en el color del texto. */
-  :global([data-scheme='light']) .site__brand {
-    color: var(--text);
-    text-shadow: none;
-    -webkit-text-stroke: 0;
+  .site[data-stuck] .site__brand {
+    transform: scale(var(--logo-stuck-scale));
+  }
+
+  .site__logo {
+    display: block;
+    width: auto;
+    height: 100%;
+  }
+
+  /* Letras blancas en temas oscuros y negras en los claros. */
+  .site__logo--light,
+  :global([data-scheme='light']) .site__logo--dark {
+    display: none;
+  }
+
+  :global([data-scheme='light']) .site__logo--light {
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site__brand {
+      transition: none;
+    }
   }
 
   /* Las pestañas desenfocan lo que tienen detrás (la imagen de la cabecera). */
@@ -311,8 +355,25 @@ const tabs = [
 
     .site__head {
       box-sizing: border-box;
+      width: auto;
       height: var(--brand-row);
-      padding: 14px var(--gutter) 0;
+      margin: 0;
+      padding: 6px var(--gutter);
+    }
+
+    .site__brand,
+    .site[data-stuck] .site__brand {
+      position: static;
+      height: 100%;
+      max-width: 100%;
+      transform: none;
+    }
+
+    /* Si el logo es más ancho que la pantalla, se reduce sin deformarse. */
+    .site__logo {
+      max-width: 100%;
+      object-fit: contain;
+      object-position: left center;
     }
   }
 
