@@ -109,3 +109,17 @@ a {
   background: color-mix(in srgb, var(--accent) 80%, #fff);
   color: var(--accent-ink);
 }
+
+/* Aviso legal al pie de todas las páginas. */
+.footer {
+  margin-top: 32px;
+  padding-block: 24px 32px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.footer p {
+  max-width: 80ch;
+  margin: 0 0 8px;
+}

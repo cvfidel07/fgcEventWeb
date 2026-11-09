@@ -1,5 +1,18 @@
 {
   "name": "Guilty Gear Strive",
   "order": 3,
-  "twitchCategories": ["517159"]
+  "twitchCategories": ["517159"],
+  "headerImage": "/logos/ggst.png",
+  "headerImageOpacity": 0.4,
+  "theme": {
+    "accent": "#ffffff",
+    "accentInk": "#161110",
+    "glow": "#7a0a10",
+    "bg": "#161110",
+    "surface": "#201918",
+    "surface2": "#2a211f",
+    "border": "#3e302d",
+    "text": "#f5f2f2",
+    "textMuted": "#b5a8a3"
+  }
 }

@@ -156,7 +156,32 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - Los eventos finalizados siguen en el listado, mostrando su fecha de finalización.
 - **Resultado:** el botón cambia la rejilla por el listado y la vista queda en la URL (`/juegos/2xko#eventos`). El estado de cada evento se calcula en el navegador, así que un evento pasa de "próximo" a "en curso" sin redesplegar. Probado con eventos de prueba en los tres estados.
 
-### Fase 5 — Temas por juego y pulido
+### Fase 5 — Temas por juego y pulido (en curso)
+
+**Hecho:** campo `theme` en cada juego (colores que sustituyen a los de la web; los que falten toman el valor por defecto), tema del juego en sus pestañas y en sus eventos (con prioridad para el `accentColor` del evento), campo `icon` para el logo de cada pestaña, `headerImage` para el fondo de la cabecera y aviso legal en el pie de todas las páginas.
+
+**Juegos con tema y logo de cabecera:**
+
+| Juego | Logo (`headerImage`) | Colores |
+| --- | --- | --- |
+| 2XKO | `/logos/2xko.png` | Negro verdoso y lima |
+| Street Fighter 6 | `/logos/sf6.png` | Azul marino, acento naranja `#f96b05` y resplandor índigo `#3556e1` (de la portada de SF6) |
+| Guilty Gear Strive | `/logos/ggst.png` | Marrón casi negro `#161110` (de la carátula de Steam), acentos en blanco y resplandor rojo oscuro `#7a0a10` |
+| Marvel Tōkon | `/logos/tokon.webp` (opacidad 0.7) | Tema claro: fondo crema `#dfd7cb`, acento azul `#1a74b0`, degradado rojo `#db1e24` a la izquierda (`glowLeft`) |
+
+**Pendiente de material o decisiones:** colores y logos de Marvel Tōkon, Tekken 8 y Avatar Legends, iconos de las pestañas, colores por defecto de la plataforma, logo y favicon propios, y el texto de descripción de la cabecera.
+
+**Texturas o fondos por juego (pulido).** Los colores lisos quedan sosos, así que cada juego podrá llevar un fondo detrás de todo el contenido. Dos formas, combinables:
+
+1. **Imagen por juego:** un campo nuevo en el tema (p. ej. `"texture": "/texturas/ggst.jpg"`) que se pinta detrás del contenido. Puede ser un patrón que se repite (ligero) o una imagen grande atenuada. Para que el texto y las tarjetas se sigan leyendo, va con poca opacidad o con una capa del color de fondo encima. Cada imagen, como mucho unos 100-200 KB.
+2. **Patrones generados por CSS:** grano o ruido, líneas diagonales, tramas de puntos, coloreados con el tema. Sin archivos, pero más genéricos.
+
+Ideas por juego:
+
+- **Guilty Gear Strive:** textura de papel rugoso o envejecido, como el fondo de su carátula de Steam.
+- **Street Fighter 6:** salpicaduras de pintura, como las de su portada.
+- **Marvel Tōkon:** textura de cómic (trama de puntos, papel de cómic impreso), en línea con el "Marvel comic illustration quality paper" de sus gráficos.
+- **2XKO:** el patrón que hay detrás del personaje en [este fondo de pantalla de Ahri](https://cdnb.artstation.com/p/assets/images/images/073/154/067/large/didier-nguyen-2xko-x-3840x2160-desktopwallpaper-ahri.jpg?1709037165), colocado en diagonal un par de veces sobre el fondo. Cvfidel07 intentará conseguir el patrón suelto; falta ver cómo montarlo.
 
 - Tema por defecto para la plataforma y para los juegos sin tema.
 - Tema propio por juego configurado: colores mediante los tokens CSS existentes, más tipografía e imagen si se quiere.

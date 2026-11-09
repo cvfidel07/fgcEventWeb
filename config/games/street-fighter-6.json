@@ -1,5 +1,18 @@
 {
   "name": "Street Fighter 6",
   "order": 2,
-  "twitchCategories": ["55453844"]
+  "twitchCategories": ["55453844"],
+  "headerImage": "/logos/sf6.png",
+  "headerImageOpacity": 0.4,
+  "theme": {
+    "accent": "#f96b05",
+    "accentInk": "#060b1e",
+    "glow": "#3556e1",
+    "bg": "#060b1e",
+    "surface": "#0d1530",
+    "surface2": "#142045",
+    "border": "#24326a",
+    "text": "#eef1fb",
+    "textMuted": "#9aa3c4"
+  }
 }

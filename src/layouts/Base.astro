@@ -1,14 +1,35 @@
 ---
 import '@fontsource-variable/archivo/wdth-italic.css';
 import '../styles/global.css';
+import type { Theme } from '../config/schema';
 
 interface Props {
   title: string;
   description?: string;
-  accentColor?: string;
+  /** Colores de la página (los de su juego); sin él, los de la web. */
+  theme?: Theme;
 }
 
-const { title, description, accentColor } = Astro.props;
+const { title, description, theme = {} } = Astro.props;
+
+const { scheme, ...colors } = theme;
+
+const tokens: Record<keyof typeof colors, string> = {
+  accent: '--accent',
+  accentInk: '--accent-ink',
+  bg: '--bg',
+  surface: '--surface',
+  surface2: '--surface-2',
+  border: '--border',
+  text: '--text',
+  textMuted: '--text-muted',
+  glow: '--glow',
+  glowLeft: '--glow-left',
+};
+const style = [
+  ...Object.entries(colors).map(([key, value]) => `${tokens[key as keyof typeof colors]}: ${value}`),
+  ...(scheme ? [`color-scheme: ${scheme}`] : []),
+].join('; ');
 ---
 
 <!doctype html>
@@ -18,11 +39,26 @@ const { title, description, accentColor } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    <meta name="theme-color" content="#0a0d0b" />
+    <meta name="theme-color" content={theme.bg ?? '#0a0d0b'} />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
-  <body style={accentColor ? `--accent: ${accentColor}` : undefined}>
+  <body style={style || undefined} data-scheme={scheme}>
     <slot />
+
+    <footer class="footer">
+      <div class="container">
+        <p>
+          FGC Spain Live es una web hecha por y para la comunidad, sin relación oficial con los desarrolladores ni
+          editores de los juegos. Los nombres y logotipos de los juegos son marcas de sus respectivos propietarios.
+        </p>
+        <p>
+          FGC Spain Live no está respaldada por Riot Games y no refleja las opiniones de Riot Games ni de nadie
+          implicado oficialmente en la producción o gestión de sus propiedades. Riot Games y todas sus propiedades
+          asociadas son marcas comerciales o marcas registradas de Riot Games, Inc.
+        </p>
+        <p>Datos de los directos: Twitch.</p>
+      </div>
+    </footer>
   </body>
 </html>

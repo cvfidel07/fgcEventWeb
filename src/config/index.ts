@@ -11,7 +11,7 @@ import {
   type Streamer,
 } from './schema';
 
-export type { Game, Participant, Streamer } from './schema';
+export type { Game, Participant, Streamer, Theme } from './schema';
 
 z.config(z.locales.es());
 
@@ -97,6 +97,9 @@ export const events = eventEntries.map(({ id, event, participants }) => {
     slug: id,
     event,
     game,
+
+    /** Tema de su juego, con el color de acento propio del evento si lo tiene. */
+    theme: { ...game?.theme, ...(event.accentColor && { accent: event.accentColor }) },
 
     /** Inicio y fin del evento (fin = medianoche tras endDate, en la zona del evento). */
     window: {

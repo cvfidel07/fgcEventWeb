@@ -1,5 +1,20 @@
 {
   "name": "Marvel Tōkon",
   "order": 4,
-  "twitchCategories": ["630009802"]
+  "twitchCategories": ["630009802"],
+  "headerImage": "/logos/tokon.webp",
+  "headerImageOpacity": 0.7,
+  "theme": {
+    "scheme": "light",
+    "accent": "#1a74b0",
+    "accentInk": "#ffffff",
+    "glow": "#ffffff",
+    "glowLeft": "#db1e24",
+    "bg": "#dfd7cb",
+    "surface": "#ece6dc",
+    "surface2": "#e3dbcd",
+    "border": "#c4b9a7",
+    "text": "#22211d",
+    "textMuted": "#5f5a4f"
+  }
 }

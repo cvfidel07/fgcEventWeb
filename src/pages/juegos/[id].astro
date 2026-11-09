@@ -16,7 +16,10 @@ interface Props {
 const { game } = Astro.props;
 ---
 
-<Base title={`${game.name} · FGC Spain Live`} description={`Quién está emitiendo ${game.name} ahora mismo`}>
+<Base
+  title={`${game.name} · FGC Spain Live`}
+  description={`Quién está emitiendo ${game.name} ahora mismo`}
+  theme={game.theme}>
   <SiteNav active={game.id} />
 
   <main>

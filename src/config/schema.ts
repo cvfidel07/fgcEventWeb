@@ -44,6 +44,29 @@ const scheduleItem = z.object({
   title: z.string().min(1),
 });
 
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Usa un color hexadecimal como "#e8457c"');
+
+/** Colores de un tema; los que falten toman el valor por defecto de la web (src/styles/global.css). */
+const themeSchema = z.strictObject({
+  /** "light" para temas de fondo claro: rótulos en color de texto y controles del navegador claros. */
+  scheme: z.enum(['dark', 'light']).optional(),
+  accent: hexColor.optional(),
+  /** Texto sobre el color de acento (botones rellenos). */
+  accentInk: hexColor.optional(),
+  bg: hexColor.optional(),
+  surface: hexColor.optional(),
+  surface2: hexColor.optional(),
+  border: hexColor.optional(),
+  text: hexColor.optional(),
+  textMuted: hexColor.optional(),
+  /** Resplandor de la cabecera, arriba a la derecha. Sin él, no hay. */
+  glow: hexColor.optional(),
+  /** Color del degradado de la cabecera, arriba a la izquierda. Sin él, el acento. */
+  glowLeft: hexColor.optional(),
+});
+
+export type Theme = z.infer<typeof themeSchema>;
+
 /** config/games/<id>.json */
 export const gameSchema = z.strictObject({
   name: z.string().min(1),
@@ -51,6 +74,11 @@ export const gameSchema = z.strictObject({
   order: z.number().int().optional(),
   /** Imagen de fondo de la cabecera en su pestaña, desde public/ (p. ej. "/logos/2xko.png"). */
   headerImage: z.string().startsWith('/', 'Ruta dentro de public/, empezando por "/"').optional(),
+  /** Opacidad de la imagen de la cabecera, de 0 a 1 (por defecto 0.22). */
+  headerImageOpacity: z.number().min(0).max(1).optional(),
+  /** Icono pequeño de su pestaña, desde public/ (p. ej. "/logos/2xko-icon.png"). */
+  icon: z.string().startsWith('/', 'Ruta dentro de public/, empezando por "/"').optional(),
+  theme: themeSchema.default({}),
   /** Ids de categoría de Twitch que cuentan como este juego. */
   twitchCategories: z.array(z.string().regex(/^\d+$/, 'Id de categoría de Twitch no válido')).min(1),
 });
@@ -112,10 +140,8 @@ export const eventFileSchema = z
         .union([twitchLogin, z.array(twitchLogin)])
         .optional()
         .transform((v) => (v === undefined ? [] : [v].flat())),
-      accentColor: z
-        .string()
-        .regex(/^#[0-9a-fA-F]{6}$/, 'Usa un color hexadecimal como "#e8457c"')
-        .optional(),
+      /** Sustituye el color de acento del tema de su juego. */
+      accentColor: hexColor.optional(),
       logo: z.string().optional(),
       /** Cada cuántos segundos consulta el navegador quién está en directo. */
       refreshSeconds: z.number().int().min(30).max(600).default(60),

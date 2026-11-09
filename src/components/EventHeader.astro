@@ -97,7 +97,7 @@ const dateRange = formatDateRange(event.startDate, event.endDate);
   .hero {
     padding-block: 40px 28px;
     border-bottom: 3px solid var(--accent);
-    background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--accent) 12%, transparent), transparent 60%);
+    background: radial-gradient(ellipse at top left, color-mix(in srgb, var(--glow-left, var(--accent)) 12%, transparent), transparent 60%);
   }
 
   .hero__inner {
@@ -228,6 +228,12 @@ const dateRange = formatDateRange(event.startDate, event.endDate);
     paint-order: stroke fill;
     text-shadow: 0 4px 0 #000;
     -webkit-text-stroke: 0.08em #000;
+  }
+
+  :global([data-scheme='light']) .hero__title {
+    color: var(--text);
+    text-shadow: none;
+    -webkit-text-stroke: 0;
   }
 
   .hero__description {

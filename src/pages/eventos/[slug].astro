@@ -18,8 +18,8 @@ const { ev } = Astro.props;
 const { event, participants } = ev;
 ---
 
-<Base title={event.name} description={event.description} accentColor={event.accentColor}>
-  <SiteNav active={event.game} />
+<Base title={event.name} description={event.description} theme={ev.theme}>
+  <SiteNav active={event.game} bodyGlow={false} />
   <EventHeader ev={ev} />
 
   <main>

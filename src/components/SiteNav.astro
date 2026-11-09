@@ -4,22 +4,32 @@ import { games } from '../config';
 interface Props {
   /** Pestaña activa: "todos", "otros" o el id de un juego. */
   active?: string;
+  /**
+   * Continúa el degradado de la cabecera por el cuerpo de la página, arriba a la izquierda.
+   * Las páginas de evento lo desactivan porque su cabecera ya tiene el suyo.
+   */
+  bodyGlow?: boolean;
 }
 
-const { active } = Astro.props;
+const { active, bodyGlow = true } = Astro.props;
 
 // En la pestaña de un juego, la cabecera lleva su degradado y su imagen de fondo.
 const game = games.find((g) => g.id === active);
 const art = game?.headerImage;
+const artStyle = art
+  ? [`--site-art: url("${art}")`, game?.headerImageOpacity !== undefined && `--site-art-opacity: ${game.headerImageOpacity}`]
+      .filter(Boolean)
+      .join('; ')
+  : undefined;
 
 const tabs = [
   { id: 'todos', label: 'Todos', href: '/' },
-  ...games.map((g) => ({ id: g.id, label: g.name, href: `/juegos/${g.id}` })),
+  ...games.map((g) => ({ id: g.id, label: g.name, href: `/juegos/${g.id}`, icon: g.icon })),
   { id: 'otros', label: 'Otros', href: '/otros' },
 ];
 ---
 
-<header class="site" data-tab={active} data-game={game ? '' : undefined} style={art ? `--site-art: url("${art}")` : undefined}>
+<header class="site" data-tab={active} data-game={game ? '' : undefined} style={artStyle}>
   <!-- Fondo (degradado e imagen): se alarga por debajo de las pestañas para que todo sea una pieza. -->
   <div class="site__bg" aria-hidden="true" />
   {art && <div class="site__art" aria-hidden="true" />}
@@ -29,12 +39,15 @@ const tabs = [
   </div>
 </header>
 
+{game && bodyGlow && <div class="page-glow" aria-hidden="true" />}
+
 <nav class="tabs" aria-label="Secciones" data-tab={active}>
   <ul class="tabs__list">
     {
       tabs.map((t) => (
         <li class="tabs__item" data-active={t.id === active ? '' : undefined}>
           <a class="tabs__tab" href={t.href} aria-current={t.id === active ? 'page' : undefined}>
+            {'icon' in t && t.icon && <img class="tabs__icon" src={t.icon} alt="" width="18" height="18" />}
             <span class="tabs__label">{t.label}</span>
           </a>
         </li>
@@ -86,17 +99,58 @@ const tabs = [
     background: color-mix(in srgb, var(--surface) 55%, transparent);
   }
 
-  /* Degradado del color del tema hacia el fondo, como en la cabecera de los eventos. */
+  /*
+   * Degradado de la cabecera, como en la de los eventos: desde arriba a la izquierda,
+   * el color --glow-left (o el acento); desde arriba a la derecha, el resplandor --glow si lo hay.
+   */
   .site[data-game] .site__bg {
+    --left-amount: 24%;
+
+    /* Elipse ancha y alta para que el color baje por todo el lado izquierdo, no solo la esquina. */
     background:
-      radial-gradient(ellipse at top left, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+      radial-gradient(
+        ellipse 75% 180% at 0% 0%,
+        color-mix(in srgb, var(--glow-left, var(--accent)) var(--left-amount), transparent),
+        transparent 100%
+      ),
+      radial-gradient(ellipse at 75% 0%, color-mix(in srgb, var(--glow, transparent) 30%, transparent), transparent 70%),
       color-mix(in srgb, var(--surface) 55%, transparent);
   }
 
-  /* La imagen ocupa todo el alto, pestañas incluidas. */
+  /* Sobre fondo claro el degradado apenas se nota: más intensidad. */
+  :global([data-scheme='light']) .site[data-game] .site__bg,
+  :global([data-scheme='light']) .page-glow {
+    --left-amount: 45%;
+  }
+
+  /*
+   * El mismo color del degradado izquierdo de la cabecera, desde lo alto de la página hasta
+   * bien entrado el cuerpo, donde se funde con el fondo. Va detrás de todo el contenido.
+   */
+  .page-glow {
+    --left-amount: 24%;
+
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 720px;
+    background: radial-gradient(
+      ellipse 70% 100% at 0% 0%,
+      color-mix(in srgb, var(--glow-left, var(--accent)) var(--left-amount), transparent),
+      transparent 100%
+    );
+    pointer-events: none;
+  }
+
+  /*
+   * Todas las imágenes tienen el mismo ancho (el del logo de 2XKO al alto de la cabecera);
+   * si son más altas, se recortan por arriba y por abajo.
+   */
   .site__art {
-    background: var(--site-art) right 16px center / auto 100% no-repeat;
-    opacity: 0.22;
+    background: var(--site-art) right 16px center / min(440px, 70vw) auto no-repeat;
+    opacity: var(--site-art-opacity, 0.22);
   }
 
   .site__head {
@@ -112,6 +166,13 @@ const tabs = [
     paint-order: stroke fill;
     text-shadow: 0 3px 0 #000;
     -webkit-text-stroke: 0.08em #000;
+  }
+
+  /* Sobre fondos claros, el rótulo blanco con contorno se ve hueco: se pinta en el color del texto. */
+  :global([data-scheme='light']) .site__brand {
+    color: var(--text);
+    text-shadow: none;
+    -webkit-text-stroke: 0;
   }
 
   /* Solo la fila de pestañas se queda fija al hacer scroll. */
@@ -174,6 +235,13 @@ const tabs = [
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
+  }
+
+  .tabs__icon {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
   }
 
   .tabs__tab:hover {

@@ -2,5 +2,14 @@
   "name": "2XKO",
   "order": 1,
   "twitchCategories": ["774680424"],
-  "headerImage": "/logos/2xko.png"
+  "headerImage": "/logos/2xko.png",
+  "headerImageOpacity": 0.4,
+  "theme": {
+    "accent": "#bcf254",
+    "accentInk": "#0a0d0b",
+    "bg": "#0a0d0b",
+    "surface": "#131815",
+    "surface2": "#1b221d",
+    "border": "#29322b"
+  }
 }
