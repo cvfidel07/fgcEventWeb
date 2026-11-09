@@ -4,7 +4,7 @@
 
 ## Resumen
 
-La web de La Perrera 2XKO pasa a ser **FGC Spain Live** (`fgc-spain-live`), una web de referencia de la FGC con varios juegos.
+La web de La Perrera 2XKO pasa a ser **FGC Spain Live** (`fgcspainlive.pages.dev`), una web de referencia de la FGC con varios juegos.
 
 - **Todos (inicio):** todos los streamers configurados, con el filtro "Solo en directo" que ya existe. Primero los que están en directo y después los offline, ordenados por su última emisión, de la más reciente a la más antigua.
 - **Pestaña por juego configurado:** solo los streamers que están en directo en esa categoría de Twitch.
@@ -110,12 +110,16 @@ Limitación: `helix/videos` va de uno en uno, no de 100 en 100. Con cientos de s
 
 ## Plan por fases
 
-Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y vuelve a ella. `main` no se toca hasta que la plataforma esté lista, así que La Perrera sigue publicada como está. Cloudflare Pages crea una URL de vista previa por rama, que sirve para probar cada fase con datos reales.
+Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y vuelve a ella. `main` no se toca hasta que la plataforma esté lista, así que La Perrera sigue publicada como está.
+
+**Cómo se prueba.** Las vistas previas de ramas están **desactivadas** en Cloudflare para no gastar builds. Cada fase se prueba en local con `npm run dev:full`, que levanta la web con las Functions y los secretos de `.dev.vars`, y simula KV cuando haga falta.
+
+> **Antes de subir a producción un cambio que queramos ver en Cloudflare:** activar la vista previa en el proyecto `fgcspainlive` → **Settings → Builds → Branch control** → vistas previas en **Custom branches**, solo con la rama a probar (por ejemplo `feat/plataforma-multijuego`). Su URL será `<rama-con-guiones>.fgcspainlive.pages.dev`. Comprobar que los secretos de Twitch están también en el entorno **Preview**. Al terminar, volver a desactivarla.
 
 ### Fase 0 — Preparación
 
-- Añadir los secretos de Twitch también al entorno **Preview** de Cloudflare. Ahora mismo solo están en Production, y sin ellos `/api/live` no funciona en las vistas previas.
-- Crear un proyecto de Pages nuevo, `fgc-spain-live`, conectado al mismo repositorio. El subdominio de un proyecto no se puede renombrar, así que la URL nueva (`fgc-spain-live.pages.dev`) necesita un proyecto nuevo, con sus propios secretos de Twitch en Production y Preview. El nombre parece libre, pero se confirma al crearlo.
+- ~~Secretos de Twitch en producción.~~ Hecho y comprobado (`/api/live` responde 200). Los de **Preview** se comprueban la primera vez que se active una vista previa.
+- ~~Crear un proyecto de Pages nuevo conectado al mismo repositorio, con sus propios secretos de Twitch.~~ Hecho: proyecto `fgcspainlive` (`fgcspainlive.pages.dev`). El subdominio de un proyecto no se puede renombrar, por eso se creó uno nuevo.
 - Juegos iniciales e ids de categoría: hecho, ver la tabla del modelo de datos.
 
 ### Fase 1 — Modelo de datos y migración
@@ -153,7 +157,7 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - La vista de un evento usa el tema de su juego. El `accentColor` propio de un evento, si lo tiene, tiene prioridad.
 - Logo y favicon propios de la plataforma.
 - Pie de página con aviso legal: web de la comunidad sin relación oficial con las editoras, y las marcas pertenecen a sus dueños.
-- Redirección desde la web antigua: el proyecto `fgc-event-web` pasa a publicar una rama mínima que solo contiene un `_redirects` hacia `fgc-spain-live.pages.dev/eventos/la-perrera-2xko`. Así los enlaces compartidos durante el evento siguen llevando a La Perrera.
+- Redirección desde la web antigua: el proyecto `fgc-event-web` pasa a publicar una rama mínima que solo contiene un `_redirects` hacia `fgcspainlive.pages.dev/eventos/la-perrera-2xko`. Así los enlaces compartidos durante el evento siguen llevando a La Perrera.
 - **Hecho cuando:** se fusiona en `main` y se publica.
 
 ### Fase 6a — Formularios de solicitud, moderados en GitHub (más adelante)
@@ -216,7 +220,7 @@ Los moderadores no reciben acceso al repositorio ni necesitan cuenta de GitHub. 
 | Última emisión sin datos para algunos streamers | Orden de "Todos" incompleto | Al final, en orden alfabético; se completa con el tiempo |
 | Datos personales en los formularios (emails) | Protección de datos | Pedir lo mínimo. El repo es privado, así que las pull requests no son públicas |
 | Bloqueos de LaLiga a Cloudflare | La web cae desde España durante los partidos | Conocido; aparcado por ahora |
-| Cambio de nombre a `fgc-spain-live` | Los enlaces a `fgc-event-web.pages.dev` | El proyecto antiguo redirige a la página del evento (fase 5) |
+| Cambio de nombre a `fgcspainlive` | Los enlaces a `fgc-event-web.pages.dev` | El proyecto antiguo redirige a la página del evento (fase 5) |
 | Dar acceso al repo a moderadores | En repo privado gratuito no hay protección de ramas: podrían borrar o fusionar cualquier cosa | No se da acceso al repo. Los moderadores usan el panel de la fase 6b, que solo permite aprobar altas |
 | Token de GitHub con permiso de escritura en el servidor | Si se filtra, se podría modificar el repo | Token limitado a este repo y a contenido y pull requests, guardado como secreto |
 
@@ -224,7 +228,7 @@ Los moderadores no reciben acceso al repositorio ni necesitan cuenta de GitHub. 
 
 | Tema | Decisión |
 | --- | --- |
-| Nombre y URL | `fgc-spain-live`, en un proyecto de Pages nuevo |
+| Nombre y URL | FGC Spain Live, en el proyecto de Pages `fgcspainlive` (`fgcspainlive.pages.dev`) |
 | Juegos iniciales | 2XKO, Street Fighter 6, Guilty Gear Strive, Marvel Tōkon, Tekken 8 y Avatar Legends |
 | Offline | Solo en "Todos", ordenados por última emisión |
 | Vista de evento | Todos los participantes, emitan lo que emitan |
