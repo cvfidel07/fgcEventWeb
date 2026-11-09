@@ -1,5 +1,10 @@
 # Proyecto de Cloudflare Pages: web estática (dist/) + funciones en functions/.
 # Las credenciales de Twitch van en .dev.vars (local) y como secretos del proyecto (producción).
-name = "fgc-event-web"
+name = "fgcspainlive"
 pages_build_output_dir = "dist"
 compatibility_date = "2026-10-01"
+
+# Última emisión de cada canal (server/last-live.ts). En local, wrangler la simula.
+[[kv_namespaces]]
+binding = "LAST_LIVE"
+id = "15889ba291254337b506f2e2fac60562"

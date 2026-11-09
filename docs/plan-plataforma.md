@@ -197,7 +197,8 @@ Ideas por juego:
 - Logo y favicon propios de la plataforma.
 - Pie de página con aviso legal: web de la comunidad sin relación oficial con las editoras, y las marcas pertenecen a sus dueños.
 - Redirección desde la web antigua: el proyecto `fgc-event-web` pasa a publicar una rama mínima que solo contiene un `_redirects` hacia `fgcspainlive.pages.dev/eventos/la-perrera-2xko`. Así los enlaces compartidos durante el evento siguen llevando a La Perrera.
-- **Antes de fusionar:** crear el namespace de KV en Cloudflare y enlazarlo al proyecto `fgcspainlive` con el nombre `LAST_LIVE`. Hoy `wrangler.toml` lleva el nombre del proyecto antiguo (`fgc-event-web`); hay que revisar si Pages lo aplica al proyecto nuevo o si el binding se configura en el panel.
+- ~~**Antes de fusionar:** crear el namespace de KV y enlazarlo como `LAST_LIVE`.~~ Hecho: namespace `fgcspainlive-last-live`, enlazado en `wrangler.toml` (que ahora lleva el nombre del proyecto, `fgcspainlive`).
+- Redirección de la web antigua preparada en la rama `redirect/la-perrera`: tras fusionar, cambiar la rama de producción de `fgc-event-web` a esa rama.
 - **Hecho cuando:** se fusiona en `main` y se publica.
 
 ### Fase 6a — Formularios de solicitud, moderados en GitHub (más adelante)
