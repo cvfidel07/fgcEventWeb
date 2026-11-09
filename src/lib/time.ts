@@ -32,3 +32,13 @@ export function addDays(date: string, days: number): string {
   d.setUTCDate(d.getUTCDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+// Fechas a mediodía UTC para que no se desplacen de día al formatear.
+const atNoon = (date: string) => new Date(`${date}T12:00:00Z`);
+const longDate = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** "26 de octubre – 8 de noviembre de 2026". */
+export const formatDateRange = (start: string, end: string) => longDate.formatRange(atNoon(start), atNoon(end));
+
+/** "8 de noviembre de 2026". */
+export const formatDate = (date: string) => longDate.format(atNoon(date));

@@ -1,5 +1,6 @@
 {
   "name": "2XKO",
   "order": 1,
-  "twitchCategories": ["774680424"]
+  "twitchCategories": ["774680424"],
+  "headerImage": "/logos/2xko.png"
 }

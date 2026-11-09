@@ -49,6 +49,8 @@ export const gameSchema = z.strictObject({
   name: z.string().min(1),
   /** Posición en las pestañas (de menor a mayor). Sin él, el juego va al final, por nombre. */
   order: z.number().int().optional(),
+  /** Imagen de fondo de la cabecera en su pestaña, desde public/ (p. ej. "/logos/2xko.png"). */
+  headerImage: z.string().startsWith('/', 'Ruta dentro de public/, empezando por "/"').optional(),
   /** Ids de categoría de Twitch que cuentan como este juego. */
   twitchCategories: z.array(z.string().regex(/^\d+$/, 'Id de categoría de Twitch no válido')).min(1),
 });

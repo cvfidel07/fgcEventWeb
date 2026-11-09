@@ -1,5 +1,6 @@
 ---
 import { twitchUrl, type ResolvedEvent } from '../config';
+import { formatDateRange } from '../lib/time';
 
 interface Props {
   ev: ResolvedEvent;
@@ -7,13 +8,7 @@ interface Props {
 
 const { event, window: eventWindow, officialChannels } = Astro.props.ev;
 
-// Fechas a mediodía UTC para que el rango no se desplace de día al formatear.
-const dateRange = new Intl.DateTimeFormat('es-ES', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-}).formatRange(new Date(`${event.startDate}T12:00:00Z`), new Date(`${event.endDate}T12:00:00Z`));
+const dateRange = formatDateRange(event.startDate, event.endDate);
 ---
 
 <header class="hero">
@@ -78,34 +73,18 @@ const dateRange = new Intl.DateTimeFormat('es-ES', {
 </header>
 
 <script>
+  import { eventState, remaining } from '../lib/event-status';
+
   const el = document.querySelector<HTMLElement>('[data-event-status]');
 
   if (el) {
     const start = Date.parse(el.dataset.start ?? '');
     const end = Date.parse(el.dataset.end ?? '');
 
-    const remaining = (ms: number) => {
-      const min = Math.ceil(ms / 60_000);
-      const d = Math.floor(min / 1440);
-      const h = Math.floor((min % 1440) / 60);
-      const m = min % 60;
-      if (d > 0) return `${d} d ${h} h`;
-      if (h > 0) return `${h} h ${m} min`;
-      return `${m} min`;
-    };
-
     const render = () => {
-      const now = Date.now();
-      if (el.dataset.closed !== undefined || now >= end) {
-        el.textContent = 'Finalizado';
-        el.dataset.state = 'ended';
-      } else if (now < start) {
-        el.textContent = `Empieza en ${remaining(start - now)}`;
-        el.dataset.state = 'upcoming';
-      } else {
-        el.textContent = 'En curso';
-        el.dataset.state = 'live';
-      }
+      const state = eventState(start, end, el.dataset.closed !== undefined);
+      el.textContent = { ended: 'Finalizado', upcoming: `Empieza en ${remaining(start - Date.now())}`, live: 'En curso' }[state];
+      el.dataset.state = state;
       el.hidden = false;
     };
 

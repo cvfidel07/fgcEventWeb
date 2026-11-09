@@ -8,6 +8,10 @@ interface Props {
 
 const { active } = Astro.props;
 
+// En la pestaña de un juego, la cabecera lleva su degradado y su imagen de fondo.
+const game = games.find((g) => g.id === active);
+const art = game?.headerImage;
+
 const tabs = [
   { id: 'todos', label: 'Todos', href: '/' },
   ...games.map((g) => ({ id: g.id, label: g.name, href: `/juegos/${g.id}` })),
@@ -15,14 +19,17 @@ const tabs = [
 ];
 ---
 
-<header class="site">
+<header class="site" data-tab={active} data-game={game ? '' : undefined} style={art ? `--site-art: url("${art}")` : undefined}>
+  <!-- Fondo (degradado e imagen): se alarga por debajo de las pestañas para que todo sea una pieza. -->
+  <div class="site__bg" aria-hidden="true" />
+  {art && <div class="site__art" aria-hidden="true" />}
   <div class="container site__head">
     <a class="site__brand display" href="/">FGC Spain Live</a>
     <slot />
   </div>
 </header>
 
-<nav class="tabs" aria-label="Secciones">
+<nav class="tabs" aria-label="Secciones" data-tab={active}>
   <ul class="tabs__list">
     {
       tabs.map((t) => (
@@ -41,12 +48,55 @@ const tabs = [
   const list = document.querySelector<HTMLElement>('.tabs__list');
   const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
   if (list && current) list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
+
+  // Las pestañas son transparentes sobre la cabecera; solo al quedarse fijas encima del
+  // contenido necesitan un fondo para leerse.
+  const site = document.querySelector('.site');
+  const tabsBar = document.querySelector<HTMLElement>('.tabs');
+  if (site && tabsBar) {
+    const update = () => tabsBar.toggleAttribute('data-stuck', site.getBoundingClientRect().bottom <= 0);
+    addEventListener('scroll', update, { passive: true });
+    update();
+  }
 </script>
 
 <style>
+  /*
+   * Cabecera y pestañas son transparentes y sus colores salen del tema: así toman el estilo
+   * de cada juego y dejan ver el degradado y la imagen de fondo.
+   */
   .site {
+    /* Alto de la fila de pestañas: pestaña (34px) + línea inferior (1px). */
+    --tabs-height: 35px;
+
+    position: relative;
+    isolation: isolate;
     padding-top: 24px;
-    background: var(--surface);
+  }
+
+  .site__bg,
+  .site__art {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 calc(-1 * var(--tabs-height));
+    pointer-events: none;
+  }
+
+  .site__bg {
+    background: color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  /* Degradado del color del tema hacia el fondo, como en la cabecera de los eventos. */
+  .site[data-game] .site__bg {
+    background:
+      radial-gradient(ellipse at top left, color-mix(in srgb, var(--accent) 16%, transparent), transparent 65%),
+      color-mix(in srgb, var(--surface) 55%, transparent);
+  }
+
+  /* La imagen ocupa todo el alto, pestañas incluidas. */
+  .site__art {
+    background: var(--site-art) right 16px center / auto 100% no-repeat;
+    opacity: 0.22;
   }
 
   .site__head {
@@ -65,47 +115,60 @@ const tabs = [
   }
 
   /* Solo la fila de pestañas se queda fija al hacer scroll. */
+  /* Siempre desenfocan lo que tienen detrás: la imagen de la cabecera o, al quedarse fijas, el contenido. */
   .tabs {
     position: sticky;
     z-index: 10;
     top: 0;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
+    backdrop-filter: blur(8px);
+    transition: background-color 0.2s;
+  }
+
+  .tabs[data-stuck] {
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
   }
 
   /*
-   * Como las pestañas de un navegador: ocupan todo el ancho de la página, de borde a borde,
-   * y la activa crece y tiene el color de la página, tapando la línea inferior.
+   * Como las pestañas de un navegador, pero solo con borde y esquinas rectas (la fila desenfoca
+   * un rectángulo): ocupan todo el ancho de la página, la activa crece y no tiene línea inferior,
+   * así que se abre hacia el contenido.
    */
   .tabs__list {
     position: relative;
     display: flex;
-    gap: 2px;
-    margin: 0 0 -1px;
-    padding: 6px 0 0;
+    margin: 0;
+    padding: 0;
     overflow-x: auto;
     list-style: none;
     scrollbar-width: none;
   }
 
+  /* La línea inferior la dibuja cada pestaña, para poder cortarla bajo la activa. */
   .tabs__item {
     flex: 1 0 auto;
     min-width: 120px;
+    padding-right: 2px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tabs__item:last-child {
+    padding-right: 0;
   }
 
   .tabs__item[data-active] {
     flex-grow: 2.5;
+    border-bottom-color: transparent;
   }
 
   .tabs__tab {
     display: flex;
     gap: 8px;
     align-items: center;
-    padding: 6px 18px;
-    border: 1px solid transparent;
+    box-sizing: border-box;
+    height: 34px;
+    padding: 0 18px;
+    border: 1px solid color-mix(in srgb, var(--text) 14%, transparent);
     border-bottom: 0;
-    border-radius: 10px 10px 0 0;
-    background: var(--surface-2);
     color: var(--text-muted);
     font-size: 0.875rem;
     font-weight: 600;
@@ -114,13 +177,13 @@ const tabs = [
   }
 
   .tabs__tab:hover {
-    background: color-mix(in srgb, var(--surface-2) 70%, var(--text) 8%);
+    border-color: color-mix(in srgb, var(--text) 32%, transparent);
+    background: color-mix(in srgb, var(--text) 5%, transparent);
     color: var(--text);
   }
 
   .tabs__tab[aria-current='page'] {
     border-color: var(--border);
-    background: var(--bg);
     color: var(--text);
     box-shadow: inset 0 2px 0 var(--accent);
   }

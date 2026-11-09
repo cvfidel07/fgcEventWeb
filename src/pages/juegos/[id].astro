@@ -2,7 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import SiteNav from '../../components/SiteNav.astro';
 import LiveGrid from '../../components/LiveGrid.astro';
-import { games, streamerCards, type Game } from '../../config';
+import EventList from '../../components/EventList.astro';
+import { eventsByGame, games, streamerCards, type Game } from '../../config';
 
 export function getStaticPaths() {
   return games.map((game) => ({ params: { id: game.id }, props: { game } }));
@@ -27,6 +28,8 @@ const { game } = Astro.props;
       scope="game"
       categories={game.twitchCategories}
       emptyText={`Ahora mismo nadie está emitiendo ${game.name}.`}
-    />
+      eventsToggle>
+      <EventList events={eventsByGame(game.id)} emptyText={`Todavía no hay eventos de ${game.name}.`} />
+    </LiveGrid>
   </main>
 </Base>

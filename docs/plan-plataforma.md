@@ -149,11 +149,12 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - **Hecho cuando:** un streamer cambia de categoría en Twitch y en el siguiente refresco aparece en la pestaña correcta.
 - **Resultado:** barra de pestañas fija en todas las páginas (en un evento, marcada la de su juego). Las pestañas de juego y "Otros" generan todas las tarjetas ocultas y el script muestra las que tocan; mientras llega la primera respuesta, "Cargando…". Probado con datos reales y con una respuesta simulada.
 
-### Fase 4 — Eventos dentro de cada juego
+### Fase 4 — Eventos dentro de cada juego ✅
 
 - Botón "Eventos" en cada pestaña de juego, con el mismo estilo que el de "En directo".
 - Listado de eventos agrupados por estado (en curso, próximos, finalizados), con enlace a `/eventos/<slug>`.
 - Los eventos finalizados siguen en el listado, mostrando su fecha de finalización.
+- **Resultado:** el botón cambia la rejilla por el listado y la vista queda en la URL (`/juegos/2xko#eventos`). El estado de cada evento se calcula en el navegador, así que un evento pasa de "próximo" a "en curso" sin redesplegar. Probado con eventos de prueba en los tres estados.
 
 ### Fase 5 — Temas por juego y pulido
 

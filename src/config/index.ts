@@ -121,6 +121,9 @@ export const events = eventEntries.map(({ id, event, participants }) => {
 
 export type ResolvedEvent = (typeof events)[number];
 
+/** Eventos de cada juego. */
+export const eventsByGame = (gameId: string) => events.filter((e) => e.event.game === gameId);
+
 if (errors.length > 0) {
   // Hace fallar el build con un mensaje legible: Cloudflare no publicará la versión rota.
   throw new Error(`La configuración no es válida:\n\n${errors.join('\n\n')}`);

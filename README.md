@@ -22,6 +22,7 @@ config/
 | Campo | Obligatorio | Ejemplo |
 | --- | --- | --- |
 | `name` | Sí | `"Street Fighter 6"` |
+| `headerImage` | No | `"/logos/2xko.png"` (imagen de fondo de la cabecera, desde `public/`) |
 | `order` | No | `2` (posición en las pestañas; sin él, va al final por nombre) |
 | `twitchCategories` | Sí | `["55453844"]` (ids de categoría de Twitch) |
 
