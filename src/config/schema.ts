@@ -127,8 +127,10 @@ export const eventFileSchema = z
     event: z.object({
       name: z.string().min(1),
       description: z.string().optional(),
-      /** Id de un juego de config/games. */
-      game: slug,
+      /** Id de un juego de config/games. Sin él, el evento va a la pestaña "Otros". */
+      game: slug.optional(),
+      /** Nombre libre del juego para los eventos de "Otros" (sin `game`), p. ej. "Deadlock". */
+      gameName: z.string().min(1).optional(),
       startDate: isoDate,
       endDate: isoDate,
       timezone,

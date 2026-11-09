@@ -4,6 +4,7 @@
   "twitchCategories": ["517159"],
   "headerImage": "/logos/ggst.png",
   "headerImageOpacity": 0.4,
+  "icon": "/icons/ggst.webp",
   "theme": {
     "accent": "#ffffff",
     "accentInk": "#161110",

@@ -4,6 +4,7 @@
   "twitchCategories": ["2030977008"],
   "headerImage": "/logos/avatar-legends.webp",
   "headerImageOpacity": 0.4,
+  "icon": "/icons/avatar-legends.webp",
   "theme": {
     "accent": "#76c8f4",
     "accentInk": "#2a1607",

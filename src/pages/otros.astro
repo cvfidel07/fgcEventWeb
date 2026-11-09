@@ -2,17 +2,13 @@
 import Base from '../layouts/Base.astro';
 import SiteNav from '../components/SiteNav.astro';
 import LiveGrid from '../components/LiveGrid.astro';
-import { configuredCategories, streamerCards } from '../config';
-
-// "Otros" no es un juego de config/games: su cabecera y colores se definen aquí.
-// La máquina recreativa es pequeña y vertical: se muestra más estrecha que los logos para que
-// la pantalla ("GAME OTHER") quepa entera en la cabecera.
-const header = { image: '/logos/otros.webp', imageOpacity: 0.4, imageWidth: '180px' };
-const theme = { accent: '#f02b85', accentInk: '#160b22', glow: '#000000', glowLeft: '#7b32c8' };
+import EventList from '../components/EventList.astro';
+import { configuredCategories, eventsForTab, streamerCards } from '../config';
+import { otrosTab } from '../config/tabs';
 ---
 
-<Base title="Otros · FGC Spain Live" description="Streamers de la FGC en directo con otros juegos" theme={theme}>
-  <SiteNav active="otros" header={header} />
+<Base title="Otros · FGC Spain Live" description="Streamers de la FGC en directo con otros juegos" theme={otrosTab.theme}>
+  <SiteNav active="otros" />
 
   <main>
     <LiveGrid
@@ -23,6 +19,8 @@ const theme = { accent: '#f02b85', accentInk: '#160b22', glow: '#000000', glowLe
       scope="other"
       categories={configuredCategories}
       emptyText="Ahora mismo nadie está emitiendo otros juegos."
-    />
+      eventsToggle>
+      <EventList events={eventsForTab('otros')} emptyText="Todavía no hay eventos de otros juegos." />
+    </LiveGrid>
   </main>
 </Base>

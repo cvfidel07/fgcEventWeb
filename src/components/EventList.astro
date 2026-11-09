@@ -5,9 +5,16 @@ import { formatDate, formatDateRange } from '../lib/time';
 interface Props {
   events: ResolvedEvent[];
   emptyText: string;
+  /**
+   * Muestra el juego de todos los eventos (en "Todos", donde se mezclan). Sin él, solo se muestra
+   * el nombre libre de los eventos de "Otros", que no tienen pestaña propia.
+   */
+  showGame?: boolean;
 }
 
-const { events, emptyText } = Astro.props;
+const { events, emptyText, showGame = false } = Astro.props;
+
+const gameLabel = (ev: ResolvedEvent) => (showGame ? (ev.gameName ?? 'Otros') : ev.game ? undefined : ev.gameName);
 
 const groups = [
   { state: 'live', title: 'En curso' },
@@ -39,6 +46,7 @@ const groups = [
           data-closed={ev.event.closed ? '' : undefined}>
           <a class="ev" href={`/eventos/${ev.slug}`}>
             <span class="ev__status" data-ev-status data-ended-text={`Finalizó el ${formatDate(ev.event.endDate)}`} />
+            {gameLabel(ev) && <span class="ev__game">{gameLabel(ev)}</span>}
             <span class="ev__name display">{ev.event.name}</span>
             <span class="ev__meta muted">
               {formatDateRange(ev.event.startDate, ev.event.endDate)} · {ev.event.location}
@@ -161,6 +169,14 @@ const groups = [
     background: var(--accent);
     color: var(--accent-ink);
     text-transform: uppercase;
+  }
+
+  .ev__game {
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 
   .ev__name {

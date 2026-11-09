@@ -106,16 +106,25 @@ const scoped = scope !== 'all';
   const eventsView = document.querySelector<HTMLElement>('[data-events-view]');
 
   if (eventsToggle && liveBody && eventsView) {
+    const liveFilter = document.querySelector<HTMLButtonElement>('[data-live-filter]');
+    const isOn = (button: HTMLButtonElement) => button.getAttribute('aria-pressed') === 'true';
+
     const show = (events: boolean) => {
       eventsToggle.setAttribute('aria-pressed', String(events));
       liveBody.hidden = events;
       eventsView.hidden = !events;
-    };
-    show(location.hash === '#eventos');
-    eventsToggle.addEventListener('click', () => {
-      const events = eventsToggle.getAttribute('aria-pressed') !== 'true';
-      show(events);
       history.replaceState(null, '', events ? '#eventos' : location.pathname + location.search);
+    };
+    if (location.hash === '#eventos') show(true);
+
+    // "Eventos" y "Solo en directo" se excluyen: al activar uno se desactiva el otro.
+    eventsToggle.addEventListener('click', () => {
+      const events = !isOn(eventsToggle);
+      if (events && liveFilter && isOn(liveFilter)) liveFilter.click();
+      show(events);
+    });
+    liveFilter?.addEventListener('click', () => {
+      if (isOn(liveFilter) && isOn(eventsToggle)) show(false);
     });
   }
 </script>

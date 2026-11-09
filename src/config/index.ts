@@ -10,6 +10,7 @@ import {
   type Participant,
   type Streamer,
 } from './schema';
+import { otrosTab } from './tabs';
 
 export type { Game, Participant, Streamer, Theme } from './schema';
 
@@ -90,16 +91,23 @@ function resolveParticipants(file: string, entries: EventFile['participants']): 
 
 export const events = eventEntries.map(({ id, event, participants }) => {
   const file = `config/events/${id}.json`;
-  const game = gamesById.get(event.game);
-  if (!game) errors.push(`${file}: event.game: no existe el juego "${event.game}" en config/games`);
+  const game = event.game ? gamesById.get(event.game) : undefined;
+  if (event.game && event.gameName) {
+    errors.push(`${file}: event.gameName solo se usa en eventos sin "game"; el nombre sale de config/games`);
+  }
+  if (event.game && !game) errors.push(`${file}: event.game: no existe el juego "${event.game}" en config/games`);
 
   return {
     slug: id,
     event,
     game,
+    /** Pestaña a la que pertenece: su juego o, si no tiene, "otros". */
+    tab: event.game ?? 'otros',
+    /** Nombre del juego: el configurado o el texto libre de los eventos de "Otros". */
+    gameName: game?.name ?? event.gameName,
 
-    /** Tema de su juego, con el color de acento propio del evento si lo tiene. */
-    theme: { ...game?.theme, ...(event.accentColor && { accent: event.accentColor }) },
+    /** Tema de su juego (o el de "Otros"), con el color de acento propio del evento si lo tiene. */
+    theme: { ...(game ? game.theme : otrosTab.theme), ...(event.accentColor && { accent: event.accentColor }) },
 
     /** Inicio y fin del evento (fin = medianoche tras endDate, en la zona del evento). */
     window: {
@@ -124,8 +132,8 @@ export const events = eventEntries.map(({ id, event, participants }) => {
 
 export type ResolvedEvent = (typeof events)[number];
 
-/** Eventos de cada juego. */
-export const eventsByGame = (gameId: string) => events.filter((e) => e.event.game === gameId);
+/** Eventos de una pestaña: en "todos", todos; en "otros", los que no tienen juego; si no, los de ese juego. */
+export const eventsForTab = (tab: string) => (tab === 'todos' ? events : events.filter((e) => e.tab === tab));
 
 if (errors.length > 0) {
   // Hace fallar el build con un mensaje legible: Cloudflare no publicará la versión rota.

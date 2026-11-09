@@ -4,6 +4,7 @@
   "twitchCategories": ["55453844"],
   "headerImage": "/logos/sf6.png",
   "headerImageOpacity": 0.4,
+  "icon": "/icons/sf6.webp",
   "theme": {
     "accent": "#f96b05",
     "accentInk": "#060b1e",

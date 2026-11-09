@@ -19,7 +19,7 @@ const { event, participants } = ev;
 ---
 
 <Base title={event.name} description={event.description} theme={ev.theme} legal={ev.game?.legal}>
-  <SiteNav active={event.game} bodyGlow={false} />
+  <SiteNav active={ev.tab} bodyGlow={false} />
   <EventHeader ev={ev} />
 
   <main>

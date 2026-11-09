@@ -37,7 +37,7 @@ config/
 | `x` | No | `"jugador_uno"` (sin @) |
 | `avatar` | No | URL de una imagen (si no, se usa la foto de Twitch) |
 
-**Evento** (`config/events/la-perrera-2xko.json`): un objeto `event` con los datos del evento (`name`, `game` con el id de un juego, fechas, `timezone`, `schedule`, `links`, `officialTwitch`, `closed`…) y una lista `participants`. Cada participante es una de estas dos cosas:
+**Evento** (`config/events/la-perrera-2xko.json`): un objeto `event` con los datos del evento (`name`, `game` con el id de un juego —si no se pone, el evento va a la pestaña "Otros" y puede llevar `gameName` con el nombre del juego en texto libre—, fechas, `timezone`, `schedule`, `links`, `officialTwitch`, `closed`…) y una lista `participants`. Cada participante es una de estas dos cosas:
 
 - un streamer del registro: `{ "streamer": "ft_axore" }`;
 - alguien sin canal de Twitch: `{ "name": "Txatxe", "x": "Txatxenegger" }`.

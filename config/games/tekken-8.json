@@ -4,6 +4,7 @@
   "twitchCategories": ["538054672"],
   "headerImage": "/logos/tekken8.png",
   "headerImageOpacity": 0.4,
+  "icon": "/icons/tekken8.webp",
   "theme": {
     "accent": "#d43d5d",
     "accentInk": "#ffffff",

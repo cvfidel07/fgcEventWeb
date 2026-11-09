@@ -4,6 +4,7 @@
   "twitchCategories": ["630009802"],
   "headerImage": "/logos/tokon.webp",
   "headerImageOpacity": 0.7,
+  "icon": "/icons/tokon.webp",
   "theme": {
     "scheme": "light",
     "accent": "#1a74b0",
