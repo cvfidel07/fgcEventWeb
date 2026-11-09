@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import SiteNav from '../../components/SiteNav.astro';
+import LiveGrid from '../../components/LiveGrid.astro';
+import { games, streamerCards, type Game } from '../../config';
+
+export function getStaticPaths() {
+  return games.map((game) => ({ params: { id: game.id }, props: { game } }));
+}
+
+interface Props {
+  game: Game;
+}
+
+const { game } = Astro.props;
+---
+
+<Base title={`${game.name} · FGC Spain Live`} description={`Quién está emitiendo ${game.name} ahora mismo`}>
+  <SiteNav active={game.id} />
+
+  <main>
+    <LiveGrid
+      title={game.name}
+      headingId="juego-title"
+      participants={streamerCards}
+      refreshSeconds={60}
+      scope="game"
+      categories={game.twitchCategories}
+      emptyText={`Ahora mismo nadie está emitiendo ${game.name}.`}
+    />
+  </main>
+</Base>

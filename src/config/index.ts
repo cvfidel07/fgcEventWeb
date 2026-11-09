@@ -11,6 +11,8 @@ import {
   type Streamer,
 } from './schema';
 
+export type { Game, Participant, Streamer } from './schema';
+
 z.config(z.locales.es());
 
 // Cada archivo de config/ es una entrada; su id es el nombre del archivo.
@@ -43,7 +45,9 @@ function load<T>(files: Record<string, unknown>, schema: z.ZodType<T>, idSchema:
 // Los streamers se nombran como su canal de Twitch: así no puede haber dos con el mismo.
 const streamerId = z.string().regex(/^[a-z0-9_]{3,25}$/, 'Usa el login de Twitch en minúsculas');
 
-export const games: Game[] = load(gameFiles, gameSchema, slug);
+export const games: Game[] = load(gameFiles, gameSchema, slug).sort(
+  (a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name, 'es'),
+);
 export const streamers: Streamer[] = load(streamerFiles, streamerSchema, streamerId);
 const eventEntries: (EventFile & { id: string })[] = load(eventFiles, eventFileSchema, slug);
 
@@ -126,6 +130,9 @@ if (errors.length > 0) {
 export const streamerCards: Participant[] = streamers
   .map((s) => ({ id: s.id, name: s.name, twitch: s.twitch, x: s.x, avatar: s.avatar, champions: [] }))
   .sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+
+/** Categorías de Twitch de todos los juegos configurados: lo que no esté aquí va a "Otros". */
+export const configuredCategories = [...new Set(games.flatMap((g) => g.twitchCategories))];
 
 /** Todos los canales que hay que consultar en Twitch: streamers y canales oficiales. */
 export const allTwitchLogins = [

@@ -141,12 +141,13 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - **Hecho cuando:** "Todos" muestra a todos, con su estado en directo en menos de 2 minutos, como ahora, y los offline en orden de última emisión.
 - **Resultado:** `/api/live` devuelve `gameId` y `lastLive`. La última emisión se guarda en KV (binding `LAST_LIVE`) solo cuando alguien empieza o termina un directo, y como mucho cada 15 minutos mientras haya alguien en directo. Los VOD se consultan a 5 streamers por refresco. Sin el binding, el registro vive solo en memoria. En local, `npm run dev:full` simula KV.
 
-### Fase 3 — Pestañas por juego y "Otros"
+### Fase 3 — Pestañas por juego y "Otros" ✅
 
 - Navegación por pestañas.
 - `/juegos/<id>`: clasificación en el navegador por `game_id`.
 - `/otros`: en directo en categorías no configuradas.
 - **Hecho cuando:** un streamer cambia de categoría en Twitch y en el siguiente refresco aparece en la pestaña correcta.
+- **Resultado:** barra de pestañas fija en todas las páginas (en un evento, marcada la de su juego). Las pestañas de juego y "Otros" generan todas las tarjetas ocultas y el script muestra las que tocan; mientras llega la primera respuesta, "Cargando…". Probado con datos reales y con una respuesta simulada.
 
 ### Fase 4 — Eventos dentro de cada juego
 

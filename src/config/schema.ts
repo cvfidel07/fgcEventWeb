@@ -47,6 +47,8 @@ const scheduleItem = z.object({
 /** config/games/<id>.json */
 export const gameSchema = z.strictObject({
   name: z.string().min(1),
+  /** Posición en las pestañas (de menor a mayor). Sin él, el juego va al final, por nombre. */
+  order: z.number().int().optional(),
   /** Ids de categoría de Twitch que cuentan como este juego. */
   twitchCategories: z.array(z.string().regex(/^\d+$/, 'Id de categoría de Twitch no válido')).min(1),
 });

@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteNav from '../components/SiteNav.astro';
+import LiveGrid from '../components/LiveGrid.astro';
+import { configuredCategories, streamerCards } from '../config';
+---
+
+<Base title="Otros · FGC Spain Live" description="Streamers de la FGC en directo con otros juegos">
+  <SiteNav active="otros" />
+
+  <main>
+    <LiveGrid
+      title="Otros"
+      headingId="otros-title"
+      participants={streamerCards}
+      refreshSeconds={60}
+      scope="other"
+      categories={configuredCategories}
+      emptyText="Ahora mismo nadie está emitiendo otros juegos."
+    />
+  </main>
+</Base>

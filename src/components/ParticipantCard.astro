@@ -6,9 +6,11 @@ interface Props {
   participant: Participant;
   /** Muestra cuándo emitió por última vez si está offline (lo rellena el script). */
   showLastLive?: boolean;
+  /** Oculta hasta que el script decida mostrarla (pestañas filtradas por juego). */
+  hidden?: boolean;
 }
 
-const { participant: p, showLastLive = false } = Astro.props;
+const { participant: p, showLastLive = false, hidden = false } = Astro.props;
 
 const initials = p.name
   .split(/\s+/)
@@ -19,7 +21,7 @@ const initials = p.name
 const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x && `@${p.x}`].filter(Boolean);
 ---
 
-<article class="card" data-participant={p.id} data-twitch={p.twitch}>
+<article class="card" data-participant={p.id} data-twitch={p.twitch} hidden={hidden}>
   <div class="card__head">
     <span class="card__avatar-wrap">
       {

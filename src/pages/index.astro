@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import SiteHeader from '../components/SiteHeader.astro';
+import SiteNav from '../components/SiteNav.astro';
 import LiveGrid from '../components/LiveGrid.astro';
 import { streamerCards } from '../config';
 ---
 
 <Base title="FGC Spain Live" description="Quién está en directo en la FGC española">
-  <SiteHeader tagline="Quién está en directo en la FGC española" />
+  <SiteNav active="todos" />
 
   <main>
     <LiveGrid

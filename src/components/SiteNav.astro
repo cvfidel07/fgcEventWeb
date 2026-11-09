@@ -1,0 +1,127 @@
+---
+import { games } from '../config';
+
+interface Props {
+  /** Pestaña activa: "todos", "otros" o el id de un juego. */
+  active?: string;
+}
+
+const { active } = Astro.props;
+
+const tabs = [
+  { id: 'todos', label: 'Todos', href: '/' },
+  ...games.map((g) => ({ id: g.id, label: g.name, href: `/juegos/${g.id}` })),
+  { id: 'otros', label: 'Otros', href: '/otros' },
+];
+---
+
+<header class="site">
+  <div class="container site__head">
+    <a class="site__brand display" href="/">FGC Spain Live</a>
+    <slot />
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Secciones">
+  <ul class="tabs__list">
+    {
+      tabs.map((t) => (
+        <li class="tabs__item" data-active={t.id === active ? '' : undefined}>
+          <a class="tabs__tab" href={t.href} aria-current={t.id === active ? 'page' : undefined}>
+            <span class="tabs__label">{t.label}</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<script>
+  // En móvil las pestañas se desplazan: se lleva la activa a la vista sin mover la página.
+  const list = document.querySelector<HTMLElement>('.tabs__list');
+  const current = list?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (list && current) list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
+</script>
+
+<style>
+  .site {
+    padding-top: 24px;
+    background: var(--surface);
+  }
+
+  .site__head {
+    padding-bottom: 16px;
+  }
+
+  .site__brand {
+    display: inline-block;
+    color: #fff;
+    font-size: clamp(1.5rem, 5vw, 2.25rem);
+    line-height: 1.05;
+    text-decoration: none;
+    paint-order: stroke fill;
+    text-shadow: 0 3px 0 #000;
+    -webkit-text-stroke: 0.08em #000;
+  }
+
+  /* Solo la fila de pestañas se queda fija al hacer scroll. */
+  .tabs {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  /*
+   * Como las pestañas de un navegador: ocupan todo el ancho de la página, de borde a borde,
+   * y la activa crece y tiene el color de la página, tapando la línea inferior.
+   */
+  .tabs__list {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    margin: 0 0 -1px;
+    padding: 6px 0 0;
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: none;
+  }
+
+  .tabs__item {
+    flex: 1 0 auto;
+    min-width: 120px;
+  }
+
+  .tabs__item[data-active] {
+    flex-grow: 2.5;
+  }
+
+  .tabs__tab {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 6px 18px;
+    border: 1px solid transparent;
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .tabs__tab:hover {
+    background: color-mix(in srgb, var(--surface-2) 70%, var(--text) 8%);
+    color: var(--text);
+  }
+
+  .tabs__tab[aria-current='page'] {
+    border-color: var(--border);
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+</style>

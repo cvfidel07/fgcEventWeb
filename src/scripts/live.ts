@@ -41,6 +41,8 @@ export function startLiveStatus(): void {
   const banner = document.querySelector<HTMLElement>('[data-official-banner]');
   const intervalMs = Number(grid.dataset.refresh || 60) * 1000;
   const byLastLive = grid.dataset.sort === 'last-live';
+  const scope = grid.dataset.scope ?? 'all';
+  const categories = new Set((grid.dataset.categories ?? '').split(',').filter(Boolean));
 
   let data: LiveResponse | null = null;
   let lastSuccess = 0;
@@ -52,6 +54,13 @@ export function startLiveStatus(): void {
   const OFFICIAL_ROTATE_MS = 5000;
 
   const isLive = (card: HTMLElement) => Boolean(data?.streams[card.dataset.twitch ?? '']);
+  // En las pestañas de juego y "Otros" solo cuenta quien está en directo, según su categoría.
+  const inScope = (card: HTMLElement) => {
+    if (scope === 'all') return true;
+    const stream = data?.streams[card.dataset.twitch ?? ''];
+    if (!stream) return false;
+    return categories.has(stream.gameId) === (scope === 'game');
+  };
   const lastLive = (card: HTMLElement) => Date.parse(data?.lastLive?.[card.dataset.twitch ?? ''] ?? '') || 0;
 
   function renderCard(card: HTMLElement): void {
@@ -145,11 +154,22 @@ export function startLiveStatus(): void {
   function applyFilter(): void {
     const onlyLive = filter?.getAttribute('aria-pressed') === 'true';
     const liveCount = cards.filter(isLive).length;
+    const shown = cards.filter(inScope);
 
-    cards.forEach((card) => (card.hidden = onlyLive && !isLive(card)));
-    if (empty) empty.hidden = !(onlyLive && liveCount === 0);
+    cards.forEach((card) => (card.hidden = !inScope(card) || (onlyLive && !isLive(card))));
+
+    if (empty) {
+      // Sin datos todavía, las pestañas filtradas no pueden decir que no hay nadie.
+      if (scope !== 'all' && !data) {
+        empty.hidden = Boolean(lastSuccess === 0 && notice && !notice.hidden);
+      } else {
+        empty.textContent = empty.dataset.emptyText ?? '';
+        empty.hidden = scope === 'all' ? !(onlyLive && liveCount === 0) : shown.length > 0;
+      }
+    }
     if (counter && data) {
-      counter.textContent = `${liveCount} de ${cards.length} en directo`;
+      counter.textContent =
+        scope === 'all' ? `${liveCount} de ${cards.length} en directo` : `${shown.length} en directo`;
       counter.hidden = false;
     }
   }
