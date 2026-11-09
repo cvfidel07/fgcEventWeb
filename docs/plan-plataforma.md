@@ -168,6 +168,7 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 | Street Fighter 6 | `/logos/sf6.png` | Azul marino, acento naranja `#f96b05` y resplandor índigo `#3556e1` (de la portada de SF6) |
 | Guilty Gear Strive | `/logos/ggst.png` | Marrón casi negro `#161110` (de la carátula de Steam), acentos en blanco y resplandor rojo oscuro `#7a0a10` |
 | Marvel Tōkon | `/logos/tokon.webp` (opacidad 0.7) | Tema claro: fondo crema `#dfd7cb`, acento azul `#1a74b0`, degradado rojo `#db1e24` a la izquierda (`glowLeft`) |
+| Tekken 8 | `/logos/tekken8.png` (letras negras pasadas a blanco azulado) | Azul marino casi negro `#050b16`, acento rosa del "8" `#d43d5d`, fuego `#f0532b` a la izquierda y halo azul `#4f7fc0` a la derecha |
 
 **Pendiente de material o decisiones:** colores y logos de Marvel Tōkon, Tekken 8 y Avatar Legends, iconos de las pestañas, colores por defecto de la plataforma, logo y favicon propios, y el texto de descripción de la cabecera.
 
@@ -180,6 +181,8 @@ Ideas por juego:
 
 - **Guilty Gear Strive:** textura de papel rugoso o envejecido, como el fondo de su carátula de Steam.
 - **Street Fighter 6:** salpicaduras de pintura, como las de su portada.
+- **Tekken 8:** cadenas, como las que flotan rotas alrededor de los personajes en su póster.
+- **Avatar Legends:** efectos de los elementos (agua, tierra, fuego, aire) como los de su portada. Falta el enlace a la portada de referencia.
 - **Marvel Tōkon:** textura de cómic (trama de puntos, papel de cómic impreso), en línea con el "Marvel comic illustration quality paper" de sus gráficos.
 - **2XKO:** el patrón que hay detrás del personaje en [este fondo de pantalla de Ahri](https://cdnb.artstation.com/p/assets/images/images/073/154/067/large/didier-nguyen-2xko-x-3840x2160-desktopwallpaper-ahri.jpg?1709037165), colocado en diagonal un par de veces sobre el fondo. Cvfidel07 intentará conseguir el patrón suelto; falta ver cómo montarlo.
 

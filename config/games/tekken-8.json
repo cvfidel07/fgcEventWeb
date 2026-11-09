@@ -1,5 +1,19 @@
 {
   "name": "Tekken 8",
   "order": 5,
-  "twitchCategories": ["538054672"]
+  "twitchCategories": ["538054672"],
+  "headerImage": "/logos/tekken8.png",
+  "headerImageOpacity": 0.4,
+  "theme": {
+    "accent": "#d43d5d",
+    "accentInk": "#ffffff",
+    "glow": "#4f7fc0",
+    "glowLeft": "#f0532b",
+    "bg": "#050b16",
+    "surface": "#0c1626",
+    "surface2": "#122036",
+    "border": "#1f3350",
+    "text": "#eef3fa",
+    "textMuted": "#95a6bd"
+  }
 }
