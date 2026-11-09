@@ -15,6 +15,9 @@ const timezone = z.string().refine(
   { error: 'Zona horaria IANA no válida (p. ej. "Europe/Madrid")' },
 );
 
+/** Ids de juegos y eventos: salen del nombre del archivo. */
+export const slug = z.string().regex(/^[a-z0-9-]+$/, 'Solo minúsculas, números y guiones');
+
 // Twitch admite logins de 4 a 25 caracteres; algunas cuentas antiguas tienen 3.
 const twitchLogin = z
   .string()
@@ -41,29 +44,66 @@ const scheduleItem = z.object({
   title: z.string().min(1),
 });
 
-const participant = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/, 'El id solo admite minúsculas, números y guiones'),
+/** config/games/<id>.json */
+export const gameSchema = z.strictObject({
   name: z.string().min(1),
-  twitch: twitchLogin.optional(),
+  /** Ids de categoría de Twitch que cuentan como este juego. */
+  twitchCategories: z.array(z.string().regex(/^\d+$/, 'Id de categoría de Twitch no válido')).min(1),
+});
+
+/** config/streamers/<login de twitch>.json */
+export const streamerSchema = z.strictObject({
+  name: z.string().min(1),
+  twitch: twitchLogin,
   x: xHandle.optional(),
-  champions: z.array(z.string().min(1)).default([]),
   avatar: z.url().optional(),
 });
 
-export const configSchema = z
+// Un participante es un streamer del registro o, si no tiene canal, uno "suelto" con sus datos.
+const participantRef = z.strictObject({
+  streamer: z.string().min(1),
+  champions: z.array(z.string().min(1)).default([]),
+});
+
+const participantInline = z.strictObject({
+  name: z.string().min(1),
+  twitch: z
+    .never({ error: 'Quien tiene Twitch va en config/streamers/<canal>.json y aquí se pone { "streamer": "<canal>" }' })
+    .optional(),
+  x: xHandle.optional(),
+  avatar: z.url().optional(),
+  champions: z.array(z.string().min(1)).default([]),
+});
+
+// Se valida contra una forma u otra según lleve "streamer", para dar errores concretos
+// en vez del genérico de una unión.
+const participantEntry = z.unknown().transform((value, ctx) => {
+  const isRef = typeof value === 'object' && value !== null && 'streamer' in value;
+  const parsed = (isRef ? participantRef : participantInline).safeParse(value);
+  if (parsed.success) return parsed.data as z.output<typeof participantRef> | z.output<typeof participantInline>;
+  for (const issue of parsed.error.issues) {
+    ctx.addIssue({ code: 'custom', message: issue.message, path: issue.path });
+  }
+  return z.NEVER;
+});
+
+/** config/events/<slug>.json */
+export const eventFileSchema = z
   .object({
     event: z.object({
       name: z.string().min(1),
       description: z.string().optional(),
+      /** Id de un juego de config/games. */
+      game: slug,
       startDate: isoDate,
       endDate: isoDate,
       timezone,
       location: z.string().min(1),
       format: z.string().optional(),
-      /** Uno o varios canales oficiales (texto o lista). */
       /** Marca el evento como terminado: la cabecera muestra el cierre en lugar del calendario. */
       closed: z.boolean().default(false),
       closedMessage: z.string().min(1).default('¡Gracias a todos por participar! Nos vemos en el próximo evento.'),
+      /** Uno o varios canales oficiales (texto o lista). */
       officialTwitch: z
         .union([twitchLogin, z.array(twitchLogin)])
         .optional()
@@ -78,9 +118,19 @@ export const configSchema = z
       links: z.array(link).default([]),
       schedule: z.array(scheduleItem).default([]),
     }),
-    participants: z.array(participant).min(1, 'Debe haber al menos un participante'),
+    participants: z
+      .array(participantEntry)
+      .min(1, 'Debe haber al menos un participante'),
   })
   .superRefine((cfg, ctx) => {
+    if (cfg.event.endDate < cfg.event.startDate) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['event', 'endDate'],
+        message: 'endDate no puede ser anterior a startDate',
+      });
+    }
+
     cfg.event.officialTwitch.forEach((login, i, all) => {
       if (all.indexOf(login) !== i) {
         ctx.addIssue({
@@ -90,31 +140,18 @@ export const configSchema = z
         });
       }
     });
-
-    if (cfg.event.endDate < cfg.event.startDate) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['event', 'endDate'],
-        message: 'endDate no puede ser anterior a startDate',
-      });
-    }
-
-    const seen = { id: new Set<string>(), twitch: new Set<string>() };
-    cfg.participants.forEach((p, i) => {
-      for (const key of ['id', 'twitch'] as const) {
-        const value = p[key];
-        if (value === undefined) continue;
-        if (seen[key].has(value)) {
-          ctx.addIssue({
-            code: 'custom',
-            path: ['participants', i, key],
-            message: `"${value}" está repetido`,
-          });
-        }
-        seen[key].add(value);
-      }
-    });
   });
 
-export type EventConfig = z.infer<typeof configSchema>;
-export type Participant = EventConfig['participants'][number];
+export type Game = z.infer<typeof gameSchema> & { id: string };
+export type Streamer = z.infer<typeof streamerSchema> & { id: string };
+export type EventFile = z.infer<typeof eventFileSchema>;
+
+/** Participante ya resuelto: lo que pinta la tarjeta, venga del registro o no. */
+export interface Participant {
+  id: string;
+  name: string;
+  twitch?: string;
+  x?: string;
+  avatar?: string;
+  champions: string[];
+}

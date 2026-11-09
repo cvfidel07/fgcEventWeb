@@ -1,28 +1,46 @@
-# fgcEventWeb
+# FGC Spain Live
 
-Web de una página para seguir a los participantes de un evento de 2XKO: quién está en directo en Twitch, enlaces a sus canales y perfiles de X, e información del evento.
+Web de referencia de la FGC: qué streamers están en directo en Twitch, por juego, y las páginas de los eventos de la comunidad.
 
-- Especificación: [docs/especificacion.md](docs/especificacion.md)
+- Plan de trabajo: [docs/plan-plataforma.md](docs/plan-plataforma.md)
+- Especificación original (La Perrera 2XKO): [docs/especificacion.md](docs/especificacion.md)
 - Plan de despliegue: [docs/plan-despliegue.md](docs/plan-despliegue.md)
 
-## Editar el evento
+## Editar los datos
 
-Todo el contenido sale de [event.config.json](event.config.json). Para añadir o quitar participantes, edita ese archivo y haz push.
+Todo el contenido sale de la carpeta [config/](config/), con un archivo JSON por entrada. El nombre del archivo es su id. Para añadir o cambiar algo, edita o crea el archivo y haz push.
 
-Campos de cada participante:
+```
+config/
+  games/<id>.json          juegos (id: minúsculas, números y guiones)
+  streamers/<canal>.json   streamers (se llama como su canal de Twitch, en minúsculas)
+  events/<slug>.json       eventos, publicados en /eventos/<slug>
+```
+
+**Juego** (`config/games/street-fighter-6.json`):
 
 | Campo | Obligatorio | Ejemplo |
 | --- | --- | --- |
-| `id` | Sí | `"jugador-uno"` (minúsculas, números y guiones; único) |
-| `name` | Sí | `"Jugador Uno"` |
-| `twitch` | Sí | `"jugador_uno"` (login de Twitch; único) |
+| `name` | Sí | `"Street Fighter 6"` |
+| `twitchCategories` | Sí | `["55453844"]` (ids de categoría de Twitch) |
+
+**Streamer** (`config/streamers/ft_axore.json`):
+
+| Campo | Obligatorio | Ejemplo |
+| --- | --- | --- |
+| `name` | Sí | `"Axore"` |
+| `twitch` | Sí | `"FT_Axore"` (el archivo se llama `ft_axore.json`) |
 | `x` | No | `"jugador_uno"` (sin @) |
-| `champions` | No | `["Ahri", "Darius"]` |
-| `avatar` | No | URL de una imagen |
+| `avatar` | No | URL de una imagen (si no, se usa la foto de Twitch) |
 
-Las horas de `event.schedule` se escriben en la zona horaria `event.timezone`; cada visitante las ve convertidas a la suya.
+**Evento** (`config/events/la-perrera-2xko.json`): un objeto `event` con los datos del evento (`name`, `game` con el id de un juego, fechas, `timezone`, `schedule`, `links`, `officialTwitch`, `closed`…) y una lista `participants`. Cada participante es una de estas dos cosas:
 
-Si el archivo tiene un error, `npm run build` falla y dice qué campo corregir, así que una config rota nunca llega a publicarse.
+- un streamer del registro: `{ "streamer": "ft_axore" }`;
+- alguien sin canal de Twitch: `{ "name": "Txatxe", "x": "Txatxenegger" }`.
+
+Los dos admiten `champions` (`["Ahri", "Darius"]`). Las horas de `schedule` se escriben en la zona `timezone` del evento; cada visitante las ve convertidas a la suya.
+
+Si algún archivo tiene un error, `npm run build` falla y dice qué archivo y qué campo corregir, así que una config rota nunca llega a publicarse.
 
 ## Desarrollo
 
@@ -43,4 +61,4 @@ TWITCH_CLIENT_ID=...
 TWITCH_CLIENT_SECRET=...
 ```
 
-En la config, `event.refreshSeconds` (por defecto 60) controla cada cuánto consulta el navegador.
+La función saca la lista de canales de `/data/canales.json`, que genera el build a partir de `config/`. En cada evento, `event.refreshSeconds` (por defecto 60) controla cada cuánto consulta el navegador.

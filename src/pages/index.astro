@@ -1,142 +1,20 @@
 ---
+// Portada provisional hasta la fase 2, que la sustituye por la pestaña "Todos".
 import Base from '../layouts/Base.astro';
-import EventHeader from '../components/EventHeader.astro';
-import ParticipantCard from '../components/ParticipantCard.astro';
-import EventInfo from '../components/EventInfo.astro';
-import { event, sortedParticipants } from '../config';
+import { events } from '../config';
 ---
 
-<Base title={event.name} description={event.description} accentColor={event.accentColor}>
-  <EventHeader />
-
-  <main>
-    <section class="section container" aria-labelledby="participants-title">
-      <div class="toolbar">
-        <h2 class="section-title" id="participants-title">
-          Participantes <span class="muted">({sortedParticipants.length})</span>
-        </h2>
-        <p class="toolbar__count" aria-live="polite" data-live-count hidden></p>
-        <button type="button" class="toggle" aria-pressed="false" data-live-filter>
-          <span class="toggle__rec" aria-hidden="true"></span>
-          Solo en directo
-        </button>
-      </div>
-      <p class="notice" role="status" data-live-notice hidden></p>
-
-      <div class="grid" data-grid data-refresh={event.refreshSeconds}>
-        {sortedParticipants.map((p) => <ParticipantCard participant={p} />)}
-      </div>
-      <p class="empty muted" data-live-empty hidden>Ahora mismo no hay nadie en directo.</p>
-    </section>
-
-    <EventInfo />
+<Base title="FGC Spain Live">
+  <main class="section container">
+    <h1 class="section-title">Eventos</h1>
+    <ul>
+      {
+        events.map((ev) => (
+          <li>
+            <a href={`/eventos/${ev.slug}`}>{ev.event.name}</a>
+          </li>
+        ))
+      }
+    </ul>
   </main>
 </Base>
-
-<script>
-  import { startLiveStatus } from '../scripts/live';
-  startLiveStatus();
-</script>
-
-<style>
-  .toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 16px;
-    align-items: center;
-    margin-bottom: 16px;
-  }
-
-  .toolbar .section-title {
-    margin: 0;
-  }
-
-  .toolbar__count {
-    margin: 0;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--live) 18%, var(--surface));
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .toggle {
-    display: inline-flex;
-    gap: 8px;
-    align-items: center;
-    margin-left: auto;
-    padding: 8px 14px;
-    border: 2px solid var(--accent);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--accent);
-    font: inherit;
-    font-size: 0.9rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition:
-      background-color 0.15s,
-      color 0.15s;
-  }
-
-  .toggle:hover {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-  }
-
-  .toggle[aria-pressed='true'] {
-    background: var(--accent);
-    color: var(--accent-ink);
-  }
-
-  .toggle:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 2px;
-  }
-
-  /* Punto de grabación: late mientras el filtro está activo. */
-  .toggle__rec {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--live);
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--live) 30%, transparent);
-  }
-
-  .toggle[aria-pressed='true'] .toggle__rec {
-    animation: rec 1.2s ease-in-out infinite;
-  }
-
-  @keyframes rec {
-    50% {
-      opacity: 0.35;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .toggle[aria-pressed='true'] .toggle__rec {
-      animation: none;
-    }
-  }
-
-  .notice {
-    margin: 0 0 16px;
-    padding: 8px 12px;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    background: var(--surface);
-    color: var(--text-muted);
-    font-size: 0.875rem;
-  }
-
-  .grid {
-    display: grid;
-    gap: 16px;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  }
-
-  .empty {
-    margin: 0;
-    padding: 24px 0;
-    text-align: center;
-  }
-</style>

@@ -36,7 +36,7 @@ config/
   games/
     2xko.json              un archivo por juego
   streamers/
-    axore.json             un archivo por streamer
+    ft_axore.json          un archivo por streamer, con el nombre de su canal
   events/
     la-perrera-2xko.json   un archivo por evento (formato actual + campo "game")
 ```
@@ -72,13 +72,15 @@ La clasificación usa el **id de categoría** de Twitch, no el nombre. Los nombr
 **Streamer**
 
 ```json
-{ "id": "axore", "name": "Axore", "twitch": "FT_Axore", "x": "..." }
+{ "name": "Axore", "twitch": "FT_Axore", "x": "..." }
 ```
+
+El archivo se llama como el canal de Twitch en minúsculas (`ft_axore.json`), y ese es su id. Como dos archivos no pueden llamarse igual, es imposible registrar dos veces el mismo canal, algo útil para los formularios de la fase 6.
 
 **Evento:** el JSON actual más un campo `game`. Los participantes pasan a ser una de dos cosas:
 
-- una referencia a un streamer del registro, `{ "streamer": "axore" }`, para no repetir sus datos en cada evento;
-- un participante "suelto" como los de ahora, para quien no tiene Twitch ni perfil en el registro (en La Perrera hay 6).
+- una referencia a un streamer del registro, `{ "streamer": "ft_axore" }`, para no repetir sus datos en cada evento;
+- un participante "suelto", para quien no tiene canal de Twitch: `{ "name": "Txatxe", "x": "..." }` (en La Perrera hay 6). Quien tiene canal tiene que estar en el registro.
 
 ## Páginas
 
@@ -122,13 +124,14 @@ Cada fase se hace en una rama propia que sale de `feat/plataforma-multijuego` y 
 - ~~Crear un proyecto de Pages nuevo conectado al mismo repositorio, con sus propios secretos de Twitch.~~ Hecho: proyecto `fgcspainlive` (`fgcspainlive.pages.dev`). El subdominio de un proyecto no se puede renombrar, por eso se creó uno nuevo.
 - Juegos iniciales e ids de categoría: hecho, ver la tabla del modelo de datos.
 
-### Fase 1 — Modelo de datos y migración
+### Fase 1 — Modelo de datos y migración ✅
 
 - Esquemas Zod de juegos, streamers y eventos, con validación cruzada: que cada referencia apunte a un streamer existente, que el juego de un evento esté configurado y que no haya ids repetidos.
 - Migrar La Perrera a `config/events/la-perrera-2xko.json` y sus streamers al registro.
 - Refactorizar los componentes del evento. Hoy importan directamente la config global; pasarán a recibir el evento como parámetro. Es el cambio de código más grande de la migración.
 - Página `/eventos/[slug]` generada para cada evento.
 - **Hecho cuando:** `/eventos/la-perrera-2xko` se ve y funciona igual que la web actual.
+- **Resultado:** HTML de la vista del evento idéntico al de antes de migrar. `/api/live` lee los canales de `/data/canales.json`, generado en el build. La portada `/` es provisional (lista de eventos) hasta la fase 2.
 
 ### Fase 2 — API e inicio
 

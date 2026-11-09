@@ -1,18 +1,25 @@
-import config from '../../event.config.json';
 import { getAvatars, getLiveStreams, type TwitchEnv } from '../../server/twitch';
-import type { LiveResponse } from '../../src/lib/live-types';
+import type { ChannelsFile, LiveResponse } from '../../src/lib/live-types';
+
+interface Env extends TwitchEnv {
+  ASSETS: Fetcher;
+}
 
 const LIVE_TTL_S = 60;
 const AVATARS_TTL_MS = 24 * 60 * 60 * 1000;
 
-// La config ya se valida en el build de Astro; aquí solo se normalizan los logins.
-const logins = [
-  ...new Set(
-    [...config.participants.map((p) => p.twitch), ...[config.event.officialTwitch ?? []].flat()]
-      .filter((l): l is string => Boolean(l))
-      .map((l) => l.toLowerCase()),
-  ),
-];
+// La lista de canales la genera el build (ya validada) en /data/canales.json.
+// No cambia hasta el siguiente despliegue, así que se lee una vez por instancia.
+let logins: string[] | null = null;
+
+async function getLogins(env: Env, request: Request): Promise<string[]> {
+  if (!logins) {
+    const res = await env.ASSETS.fetch(new URL('/data/canales.json', request.url));
+    if (!res.ok) throw new Error(`/data/canales.json: HTTP ${res.status}`);
+    logins = ((await res.json()) as ChannelsFile).logins;
+  }
+  return logins;
+}
 
 // Caché en memoria de la instancia. La Cache API del edge se usa además cuando está disponible.
 let memo: { body: LiveResponse; expiresAt: number } | null = null;
@@ -35,7 +42,7 @@ async function edgeCache(): Promise<Cache | null> {
   }
 }
 
-export const onRequestGet: PagesFunction<TwitchEnv> = async ({ request, env, waitUntil }) => {
+export const onRequestGet: PagesFunction<Env> = async ({ request, env, waitUntil }) => {
   if (memo && memo.expiresAt > Date.now()) return json(memo.body, 200, LIVE_TTL_S);
 
   const cache = await edgeCache();
@@ -48,6 +55,7 @@ export const onRequestGet: PagesFunction<TwitchEnv> = async ({ request, env, wai
   }
 
   try {
+    const logins = await getLogins(env, request);
     const [streams, avatars] = await Promise.all([
       getLiveStreams(env, logins),
       avatarsMemo && avatarsMemo.expiresAt > Date.now()

@@ -15,3 +15,8 @@ export interface LiveResponse {
   /** Foto de perfil de Twitch por login. */
   avatars: Record<string, string>;
 }
+
+/** /data/canales.json: canales de Twitch que consulta /api/live. */
+export interface ChannelsFile {
+  logins: string[];
+}

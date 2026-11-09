@@ -1,5 +1,11 @@
 ---
-import { event, eventWindow, officialChannels, twitchUrl } from '../config';
+import { twitchUrl, type ResolvedEvent } from '../config';
+
+interface Props {
+  ev: ResolvedEvent;
+}
+
+const { event, window: eventWindow, officialChannels } = Astro.props.ev;
 
 // Fechas a mediodía UTC para que el rango no se desplace de día al formatear.
 const dateRange = new Intl.DateTimeFormat('es-ES', {

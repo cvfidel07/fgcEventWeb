@@ -1,0 +1,63 @@
+{
+  "event": {
+    "name": "La Perrera 2XKO",
+    "description": "Evento de comunidad",
+    "game": "2xko",
+    "startDate": "2026-10-26",
+    "endDate": "2026-11-08",
+    "timezone": "Europe/Madrid",
+    "location": "Online",
+    "format": "Ladder y torneo final",
+    "closed": true,
+    "closedMessage": "Nos vemos en el próximo evento de la FGC",
+    "officialTwitch": ["FT_Axore", "llmlx"],
+    "accentColor": "#bcf254",
+    "links": [
+      { "label": "Ladder", "url": "https://www.start.gg/tournament/ladder-de-la-perrera/details" },
+      { "label": "Discord", "url": "https://discord.com/channels/1070121119841009805/1521454953590165504" }
+    ],
+    "schedule": [
+      { "date": "2026-10-26", "time": "", "title": "Comienza el adiestramiento" },
+      { "date": "2026-10-31", "time": "", "title": "Inicio: Carrera de perros" },
+      { "date": "2026-11-01", "time": "", "title": "Fin: Carrera de perros" },
+      { "date": "2026-11-08", "time": "", "title": "Torneo final" }
+    ]
+  },
+  "participants": [
+    { "streamer": "cvfidel" },
+    { "streamer": "piketefgc" },
+    { "streamer": "vgael" },
+    { "streamer": "shanksfgc" },
+    { "streamer": "stofados" },
+    { "streamer": "sh4rin" },
+    { "streamer": "ft_axore" },
+    { "streamer": "diabol_09" },
+    { "streamer": "l4zyclown" },
+    { "streamer": "galletas" },
+    { "streamer": "seti523" },
+    { "streamer": "samoelfgc" },
+    { "streamer": "nelglak" },
+    { "streamer": "xgenesis_fgc" },
+    { "streamer": "r3xum_" },
+    { "streamer": "mrzeim" },
+    { "streamer": "senkh_" },
+    { "streamer": "srtomate_" },
+    { "streamer": "theabysswyvern" },
+    { "streamer": "lamia_018" },
+    { "streamer": "hiki_fgc" },
+    { "streamer": "mellamocarlosfgc" },
+    { "streamer": "el_amse_" },
+    { "streamer": "oranaso" },
+    { "streamer": "alexdito18" },
+    { "streamer": "itschuls" },
+    { "streamer": "xxduzzexx" },
+    { "name": "Txatxe", "x": "Txatxenegger" },
+    { "name": "Ax3lkun" },
+    { "name": "Ytata" },
+    { "name": "Sate" },
+    { "name": "Mineamigo" },
+    { "name": "Freshblood" },
+    { "streamer": "remyrrr_" },
+    { "streamer": "llmlx" }
+  ]
+}

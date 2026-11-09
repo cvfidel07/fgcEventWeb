@@ -1,5 +1,11 @@
 ---
-import { event, schedule } from '../config';
+import type { ResolvedEvent } from '../config';
+
+interface Props {
+  ev: ResolvedEvent;
+}
+
+const { event, schedule } = Astro.props.ev;
 
 // Los actos con hora se pintan en la zona del evento y el script los pasa a la del visitante.
 // Los de solo día no se convierten: el día es el del evento para todo el mundo.
