@@ -33,7 +33,9 @@ const { id, title, endpoint, submitLabel = 'Enviar solicitud' } = Astro.props;
       <div class="field-row">
         <div class="field">
           <label for={`${id}-contact`}>Tu Discord o email</label>
+          <p class="hint" id={`${id}-contact-hint`}>Solo para escribirte si tenemos dudas. No se publica.</p>
           <input
+            aria-describedby={`${id}-contact-hint`}
             id={`${id}-contact`}
             name="contact"
             required
@@ -41,7 +43,6 @@ const { id, title, endpoint, submitLabel = 'Enviar solicitud' } = Astro.props;
             autocomplete="email"
             placeholder="usuario de Discord o tu@email.com"
           />
-          <p class="hint">Solo para escribirte si tenemos dudas. No se publica.</p>
         </div>
       </div>
 
@@ -103,7 +104,12 @@ const { id, title, endpoint, submitLabel = 'Enviar solicitud' } = Astro.props;
 
   .modal__title {
     margin: 0;
+    /* Siempre en la fuente de la marca, sea cual sea el juego de la página. */
+    font-family: var(--font-brand);
     font-size: 1.5rem;
+    font-stretch: normal;
+    font-style: normal;
+    font-weight: 400;
     line-height: 1.1;
   }
 

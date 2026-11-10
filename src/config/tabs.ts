@@ -23,6 +23,7 @@ export const todosTab: { header: TabHeader; theme: Theme } = {
     border: '#2a2a2a',
     text: '#f2f2f2',
     textMuted: '#a3a3a3',
+    titleFont: 'mokoto',
   },
 };
 
@@ -32,5 +33,5 @@ export const todosTab: { header: TabHeader; theme: Theme } = {
  */
 export const otrosTab: { header: TabHeader; theme: Theme } = {
   header: { image: '/logos/otros.webp', imageOpacity: 0.4, imageWidth: '180px' },
-  theme: { accent: '#f02b85', accentInk: '#160b22', glow: '#000000', glowLeft: '#7b32c8' },
+  theme: { accent: '#f02b85', accentInk: '#160b22', glow: '#000000', glowLeft: '#7b32c8', titleFont: 'mokoto' },
 };

@@ -1,3 +1,10 @@
+/* Mokoto: la fuente del rótulo de la marca. Se usa en las pestañas Todos y Otros y en los formularios. */
+@font-face {
+  font-family: 'Mokoto';
+  src: url('/fonts/mokoto.woff2') format('woff2');
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   /* Paleta de la marca 2XKO: negro con tinte verde y lima. */
@@ -14,6 +21,7 @@
   --gutter: 16px;
   --max-width: 1120px;
   --font-display: 'Archivo Variable', 'Arial Black', system-ui, sans-serif;
+  --font-brand: 'Mokoto', var(--font-display);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
 }

@@ -7,6 +7,8 @@ export const titleFonts = {
   'titan-one': { family: "'Titan One', sans-serif", weight: 400, style: 'normal' },
   'exo-2': { family: "'Exo 2', sans-serif", weight: 900, style: 'italic' },
   'permanent-marker': { family: "'Permanent Marker', cursive", weight: 400, style: 'normal' },
+  /** La de la marca (public/fonts/mokoto.woff2, cargada en global.css): Todos, Otros y formularios. */
+  mokoto: { family: 'var(--font-brand)', weight: 400, style: 'normal' },
 } as const;
 
 export type TitleFont = keyof typeof titleFonts;
