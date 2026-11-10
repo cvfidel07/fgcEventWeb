@@ -16,5 +16,10 @@
       { "date": "2026-11-12", "time": "08:00", "title": "hay que levantarse" }
     ]
   },
-  "participants": []
+  "participants": [
+    { "streamer": "cvfidel" },
+    { "streamer": "samoelfgc" },
+    { "streamer": "nelglak" },
+    { "name": "participante sin twitch" }
+  ]
 }
