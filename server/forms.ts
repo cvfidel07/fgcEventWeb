@@ -10,6 +10,8 @@ export interface FormsEnv extends GitHubEnv, TwitchEnv {
   TURNSTILE_SECRET?: string;
   /** Webhook de un canal de Discord donde avisar de cada solicitud. Sin él, no se avisa. */
   DISCORD_WEBHOOK_URL?: string;
+  /** ID numérico de la cuenta de Discord a la que mencionar en cada aviso (para que haga ping). */
+  DISCORD_MENTION_USER_ID?: string;
   /** "1" en local: en vez de abrir la pull request, devuelve los archivos. */
   FORMS_DRY_RUN?: string;
 }
@@ -174,13 +176,19 @@ export async function notifyDiscord(
   notice: { title: string; url: string; summary: string[]; contact: string; comment: string },
 ): Promise<void> {
   if (!env.DISCORD_WEBHOOK_URL) return;
+  // Las menciones solo hacen ping con el ID numérico y fuera del embed, en "content".
+  const mention = env.DISCORD_MENTION_USER_ID?.trim();
+  const userId = mention && /^\d{17,20}$/.test(mention) ? mention : null;
+  if (mention && !userId) console.error('DISCORD_MENTION_USER_ID no es un ID numérico de Discord.');
   const res = await fetch(env.DISCORD_WEBHOOK_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       username: 'FGC España Live',
-      // Nada de lo que escriba el solicitante puede mencionar a nadie (@everyone, roles…).
-      allowed_mentions: { parse: [] },
+      ...(userId ? { content: `<@${userId}> nueva solicitud` } : {}),
+      // Solo se permite mencionar a esa cuenta: nada de lo que escriba el solicitante puede
+      // mencionar a nadie más (@everyone, roles…).
+      allowed_mentions: { parse: [], users: userId ? [userId] : [] },
       embeds: [
         {
           title: notice.title.slice(0, 256),

@@ -214,7 +214,7 @@ Ideas por juego:
 - El evento se propone sin participantes: se apuntan después desde su página. Tiene un desplegable de juego con iconos, canales oficiales, enlaces y fechas clave en listas a las que se pueden añadir filas.
 - Quien envía deja su Discord o email (obligatorio). No se publica: va en la pull request (repo privado) y en el aviso de Discord.
 - Functions en `functions/api/alta/` (`streamers`, `participantes`, `evento`): Turnstile, validación con los esquemas del build, canales comprobados en Twitch y duplicados en el registro. Añadir participantes cambia el JSON del evento (solo se añaden líneas al final de la lista).
-- Aviso de cada solicitud en un canal de Discord por webhook (`DISCORD_WEBHOOK_URL`), con el enlace a la pull request y el contacto.
+- Aviso de cada solicitud en un canal de Discord por webhook (`DISCORD_WEBHOOK_URL`), con el enlace a la pull request y el contacto. Si está `DISCORD_MENTION_USER_ID`, el aviso menciona a esa cuenta para que le haga ping.
 - Acción de GitHub que construye la web en cada pull request, y modo de prueba en local (`FORMS_DRY_RUN`).
 - Acción "Rehacer solicitudes de participantes": cada vez que cambia un evento en `main`, vuelve a crear desde `main` las demás solicitudes de participantes pendientes ([scripts/rehacer-participantes.mjs](../scripts/rehacer-participantes.mjs)). Así dos solicitudes del mismo evento nunca quedan en conflicto; si todos sus participantes ya están, la cierra.
 
