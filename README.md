@@ -74,7 +74,7 @@ Configuración:
 | Dónde | Qué |
 | --- | --- |
 | [src/config/site.ts](src/config/site.ts) | `TURNSTILE_SITE_KEY`, la clave pública del widget de Turnstile |
-| Secretos del proyecto en Cloudflare | `TURNSTILE_SECRET` (clave secreta del widget), `GITHUB_TOKEN` (token con permiso de escritura en el contenido y las pull requests de este repositorio) y `DISCORD_WEBHOOK_URL` (webhook del canal de avisos; sin él, no se avisa). Opcional: `DISCORD_MENTION_USER_ID`, el ID numérico de la cuenta de Discord a la que mencionar en cada aviso para que le haga ping (Ajustes → Avanzado → Modo desarrollador; luego clic derecho en tu nombre → Copiar ID de usuario) |
+| Secretos del proyecto en Cloudflare | `TURNSTILE_SECRET` (clave secreta del widget), `GITHUB_TOKEN` (token con permiso de escritura en el contenido y las pull requests de este repositorio) y `DISCORD_WEBHOOK_URL` (webhook del canal de avisos; sin él, no se avisa). `DISCORD_WEBHOOK_FEEDBACK` (webhook del canal donde llega el botón «Enviar feedback» del pie; sin él, ese formulario da error). Opcional: `DISCORD_MENTION_USER_ID`, el ID numérico de la cuenta de Discord a la que mencionar en cada aviso para que le haga ping (Ajustes → Avanzado → Modo desarrollador; luego clic derecho en tu nombre → Copiar ID de usuario) |
 | [wrangler.toml](wrangler.toml) | `GITHUB_REPO`, el repositorio donde se abren las pull requests |
 
 En local, `FORMS_DRY_RUN=1` en `.dev.vars` hace que el formulario muestre la pull request que habría abierto en vez de abrirla (añadir participantes necesita aun así `GITHUB_TOKEN` para leer el evento). Para que el captcha funcione en `localhost`, añade `localhost` a los dominios del widget en Cloudflare.

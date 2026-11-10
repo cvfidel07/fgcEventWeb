@@ -9,9 +9,11 @@ interface Props {
   /** Function que recibe la solicitud (/api/alta/...). */
   endpoint: string;
   submitLabel?: string;
+  /** Campo "Comentario (opcional)". En su lugar puede ir el slot "after-contact". */
+  comment?: boolean;
 }
 
-const { id, title, endpoint, submitLabel = 'Enviar solicitud' } = Astro.props;
+const { id, title, endpoint, submitLabel = 'Enviar solicitud', comment = true } = Astro.props;
 ---
 
 <dialog class="modal" id={id} aria-labelledby={`${id}-title`} data-alta-modal data-endpoint={endpoint}>
@@ -46,11 +48,22 @@ const { id, title, endpoint, submitLabel = 'Enviar solicitud' } = Astro.props;
         </div>
       </div>
 
-      <div class="field">
-        <label for={`${id}-comment`}>Comentario (opcional)</label>
-        <textarea id={`${id}-comment`} name="comment" maxlength="1000" rows="2" placeholder="Cualquier cosa que debamos saber"
-        ></textarea>
-      </div>
+      <slot name="after-contact" />
+
+      {
+        comment && (
+          <div class="field">
+            <label for={`${id}-comment`}>Comentario (opcional)</label>
+            <textarea
+              id={`${id}-comment`}
+              name="comment"
+              maxlength="1000"
+              rows="2"
+              placeholder="Cualquier cosa que debamos saber"
+            />
+          </div>
+        )
+      }
 
       <div class="modal__captcha" data-alta-captcha data-sitekey={TURNSTILE_SITE_KEY}></div>
 

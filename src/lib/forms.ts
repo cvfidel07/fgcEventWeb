@@ -39,6 +39,13 @@ export interface AccountRequest extends BaseRequest {
   x?: string;
 }
 
+/** POST /api/feedback: va directo a Discord, sin pull request. */
+export interface FeedbackRequest extends BaseRequest {
+  message: string;
+  /** Ruta de la página desde la que se envía. */
+  page?: string;
+}
+
 /** POST /api/alta/evento */
 export interface EventRequest extends BaseRequest {
   name: string;

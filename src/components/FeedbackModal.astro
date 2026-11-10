@@ -1,0 +1,31 @@
+---
+// Feedback de la web: lo abre el botón del pie (Base.astro) y llega al canal de feedback de Discord.
+import AltaModal from './AltaModal.astro';
+
+const id = 'feedback';
+---
+
+<AltaModal id={id} title="Enviar feedback" endpoint="/api/feedback" comment={false}>
+  <Fragment slot="intro">
+    <p>¿Algo que mejorar, un fallo o una idea? Cuéntanoslo.</p>
+  </Fragment>
+
+  <div class="field" slot="after-contact">
+    <label for={`${id}-message`}>Tu feedback</label>
+    <textarea id={`${id}-message`} name="message" required maxlength="2000" rows="6"></textarea>
+  </div>
+</AltaModal>
+
+<script>
+  import { bindOpeners, setupModal } from '../scripts/alta';
+
+  const dialog = document.getElementById('feedback') as HTMLDialogElement;
+  setupModal(dialog, {
+    collect: (form) => {
+      const message = (form.elements.namedItem('message') as HTMLTextAreaElement).value.trim();
+      if (!message) return 'Escribe tu feedback.';
+      return { message, page: location.pathname };
+    },
+  });
+  bindOpeners();
+</script>

@@ -138,6 +138,32 @@ a {
   font-size: 0.8rem;
 }
 
+.footer__feedback {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.footer__feedback:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.footer__feedback:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
 .footer p {
   max-width: 80ch;
   margin: 0 0 8px;

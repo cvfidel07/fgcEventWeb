@@ -12,6 +12,8 @@ export interface FormsEnv extends GitHubEnv, TwitchEnv {
   DISCORD_WEBHOOK_URL?: string;
   /** ID numérico de la cuenta de Discord a la que mencionar en cada aviso (para que haga ping). */
   DISCORD_MENTION_USER_ID?: string;
+  /** Webhook del canal de Discord donde llega el feedback de la web. Sin él, no se puede enviar. */
+  DISCORD_WEBHOOK_FEEDBACK?: string;
   /** "1" en local: en vez de abrir la pull request, devuelve los archivos. */
   FORMS_DRY_RUN?: string;
 }
@@ -168,6 +170,31 @@ export const quote = (comment: string) => (comment ? ['', '**Comentario:**', '',
 export const uniqueBranch = (prefix: string) => `${prefix}-${Date.now().toString(36)}`;
 
 /**
+ * Mensaje a un canal de Discord por su webhook, con un embed. Si está DISCORD_MENTION_USER_ID, el
+ * mensaje menciona a esa cuenta para que le haga ping. Devuelve si Discord lo ha aceptado.
+ */
+export async function postDiscord(env: FormsEnv, webhook: string, ping: string, embed: Record<string, unknown>): Promise<boolean> {
+  // Las menciones solo hacen ping con el ID numérico y fuera del embed, en "content".
+  const mention = env.DISCORD_MENTION_USER_ID?.trim();
+  const userId = mention && /^\d{17,20}$/.test(mention) ? mention : null;
+  if (mention && !userId) console.error('DISCORD_MENTION_USER_ID no es un ID numérico de Discord.');
+  const res = await fetch(webhook, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: 'FGC España Live',
+      ...(userId ? { content: `<@${userId}> ${ping}` } : {}),
+      // Solo se permite mencionar a esa cuenta: nada de lo que escriba quien envía el formulario
+      // puede mencionar a nadie más (@everyone, roles…).
+      allowed_mentions: { parse: [], users: userId ? [userId] : [] },
+      embeds: [embed],
+    }),
+  });
+  if (!res.ok) console.error(`Discord: HTTP ${res.status} ${await res.text()}`);
+  return res.ok;
+}
+
+/**
  * Aviso en Discord de una solicitud nueva, con el enlace a su pull request y el contacto.
  * Si falla, no se le dice nada a quien envía el formulario: la pull request ya está abierta.
  */
@@ -176,34 +203,16 @@ export async function notifyDiscord(
   notice: { title: string; url: string; summary: string[]; contact: string; comment: string },
 ): Promise<void> {
   if (!env.DISCORD_WEBHOOK_URL) return;
-  // Las menciones solo hacen ping con el ID numérico y fuera del embed, en "content".
-  const mention = env.DISCORD_MENTION_USER_ID?.trim();
-  const userId = mention && /^\d{17,20}$/.test(mention) ? mention : null;
-  if (mention && !userId) console.error('DISCORD_MENTION_USER_ID no es un ID numérico de Discord.');
-  const res = await fetch(env.DISCORD_WEBHOOK_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      username: 'FGC España Live',
-      ...(userId ? { content: `<@${userId}> nueva solicitud` } : {}),
-      // Solo se permite mencionar a esa cuenta: nada de lo que escriba el solicitante puede
-      // mencionar a nadie más (@everyone, roles…).
-      allowed_mentions: { parse: [], users: userId ? [userId] : [] },
-      embeds: [
-        {
-          title: notice.title.slice(0, 256),
-          url: notice.url,
-          description: notice.summary.join('\n').slice(0, 3000),
-          color: 0x9146ff,
-          fields: [
-            { name: 'Contacto', value: notice.contact, inline: true },
-            ...(notice.comment ? [{ name: 'Comentario', value: notice.comment.slice(0, 1000) }] : []),
-          ],
-        },
-      ],
-    }),
+  await postDiscord(env, env.DISCORD_WEBHOOK_URL, 'nueva solicitud', {
+    title: notice.title.slice(0, 256),
+    url: notice.url,
+    description: notice.summary.join('\n').slice(0, 3000),
+    color: 0x9146ff,
+    fields: [
+      { name: 'Contacto', value: notice.contact, inline: true },
+      ...(notice.comment ? [{ name: 'Comentario', value: notice.comment.slice(0, 1000) }] : []),
+    ],
   });
-  if (!res.ok) console.error(`Discord: HTTP ${res.status} ${await res.text()}`);
 }
 
 /** Respuesta común: en modo de prueba devuelve lo que se habría hecho. */
