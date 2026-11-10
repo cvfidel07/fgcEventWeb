@@ -42,12 +42,12 @@ const dateRange = formatDateRange(event.startDate, event.endDate);
           data-closed={event.closed ? '' : undefined}
           hidden></span>
       </p>
-      <h1 class="hero__title display">{event.name}</h1>
+      <h1 class="hero__title display title-font">{event.name}</h1>
       {event.description && <p class="hero__description">{event.description}</p>}
       {
         event.closed && (
           <div class="closed">
-            <p class="closed__title display">Evento finalizado</p>
+            <p class="closed__title display title-font">Evento finalizado</p>
             <p class="closed__text">{event.closedMessage}</p>
           </div>
         )

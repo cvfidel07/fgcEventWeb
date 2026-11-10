@@ -1,12 +1,12 @@
-# Tras cada cambio en los eventos de main (por ejemplo, al fusionar una solicitud de participantes),
-# rehace las demás solicitudes de participantes pendientes sobre el main nuevo para que no queden
-# en conflicto. Ver scripts/rehacer-participantes.mjs.
+# Tras cada cambio en los eventos o streamers de main (por ejemplo, al fusionar una solicitud de
+# participantes), rehace las demás solicitudes de participantes y de cuentas pendientes sobre el
+# main nuevo para que no queden en conflicto. Ver scripts/rehacer-participantes.mjs.
 name: Rehacer solicitudes de participantes
 
 on:
   push:
     branches: [main]
-    paths: ['config/events/**']
+    paths: ['config/events/**', 'config/streamers/**']
   workflow_dispatch:
 
 permissions:

@@ -7,7 +7,7 @@ import '@fontsource/exo-2/900-italic.css';
 import '@fontsource/permanent-marker/400.css';
 import '../styles/global.css';
 import type { Theme } from '../config/schema';
-import { titleFonts } from '../config/fonts';
+import { titleFontVars } from '../config/fonts';
 
 interface Props {
   title: string;
@@ -21,7 +21,6 @@ interface Props {
 const { title, description, theme = {}, legal } = Astro.props;
 
 const { scheme, titleFont, ...colors } = theme;
-const font = titleFont ? titleFonts[titleFont] : undefined;
 
 const tokens: Record<keyof typeof colors, string> = {
   accent: '--accent',
@@ -38,9 +37,7 @@ const tokens: Record<keyof typeof colors, string> = {
 const style = [
   ...Object.entries(colors).map(([key, value]) => `${tokens[key as keyof typeof colors]}: ${value}`),
   ...(scheme ? [`color-scheme: ${scheme}`] : []),
-  ...(font
-    ? [`--font-title: ${font.family}`, `--font-title-weight: ${font.weight}`, `--font-title-style: ${font.style}`]
-    : []),
+  ...titleFontVars(titleFont),
 ].join('; ');
 ---
 

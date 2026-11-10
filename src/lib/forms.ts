@@ -30,6 +30,15 @@ export interface ParticipantsRequest extends BaseRequest {
   participants: { name: string; streamer?: string; twitch?: string; x?: string }[];
 }
 
+/** POST /api/alta/cuenta: el Twitch o el Twitter que le falta a un participante. */
+export interface AccountRequest extends BaseRequest {
+  event: string;
+  /** Id del participante en el evento (id de streamer o "sin-canal-<nombre>"). */
+  participant: string;
+  twitch?: string;
+  x?: string;
+}
+
 /** POST /api/alta/evento */
 export interface EventRequest extends BaseRequest {
   name: string;

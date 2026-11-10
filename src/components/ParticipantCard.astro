@@ -8,9 +8,11 @@ interface Props {
   showLastLive?: boolean;
   /** Oculta hasta que el script decida mostrarla (pestañas filtradas por juego). */
   hidden?: boolean;
+  /** Id de la modal de AccountModal: muestra «Añadir Twitch/Twitter» si le falta alguno. */
+  accountModal?: string;
 }
 
-const { participant: p, showLastLive = false, hidden = false } = Astro.props;
+const { participant: p, showLastLive = false, hidden = false, accountModal } = Astro.props;
 
 const initials = p.name
   .split(/\s+/)
@@ -18,10 +20,12 @@ const initials = p.name
   .map((w) => w[0]?.toUpperCase() ?? '')
   .join('');
 
+const missing = accountModal ? [!p.twitch && 'Twitch', !p.x && 'Twitter'].filter(Boolean) : [];
+
 const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x && `@${p.x}`].filter(Boolean);
 ---
 
-<article class="card" data-participant={p.id} data-twitch={p.twitch} hidden={hidden}>
+<article class="card" data-participant={p.id} data-name={p.name} data-twitch={p.twitch} hidden={hidden}>
   <div class="card__head">
     <span class="card__avatar-wrap">
       {
@@ -63,7 +67,7 @@ const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x
   }
 
   {
-    (p.twitch || p.x) && (
+    (p.twitch || p.x || missing.length > 0) && (
       <div class="card__actions">
         {p.twitch && (
           <a
@@ -79,6 +83,19 @@ const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x
           <a class="button" href={xUrl(p.x)} target="_blank" rel="noopener" aria-label={`Perfil de ${p.name} en Twitter`}>
             Ver en Twitter
           </a>
+        )}
+        {missing.length > 0 && (
+          <button
+            type="button"
+            class="card__add"
+            data-open-account={accountModal}
+            data-has-x={p.x ? '' : undefined}
+            aria-label={`Añadir ${missing.join(' o ')} de ${p.name}`}>
+            <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
+              <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 5v14M5 12h14" />
+            </svg>
+            {missing.join(' / ')}
+          </button>
         )}
       </div>
     )
@@ -217,6 +234,32 @@ const handles = [p.twitch ? `twitch.tv/${p.twitch}` : 'Sin canal de Twitch', p.x
     background: var(--surface-2);
     color: var(--text-muted);
     font-size: 0.8rem;
+  }
+
+  .card__add {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 12px;
+    border: 1px dashed color-mix(in srgb, var(--text-muted) 60%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .card__add:hover {
+    border-color: var(--accent);
+    border-style: solid;
+    color: var(--accent);
+  }
+
+  .card__add:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
   }
 
   .card__actions {

@@ -1,6 +1,7 @@
 ---
 import type { ResolvedEvent } from '../config';
 import { formatDate, formatDateRange } from '../lib/time';
+import { titleFontVars } from '../config/fonts';
 
 interface Props {
   events: ResolvedEvent[];
@@ -47,7 +48,9 @@ const groups = [
           <a class="ev" href={`/eventos/${ev.slug}`}>
             <span class="ev__status" data-ev-status data-ended-text={`Finalizó el ${formatDate(ev.event.endDate)}`} />
             {gameLabel(ev) && <span class="ev__game">{gameLabel(ev)}</span>}
-            <span class="ev__name display">{ev.event.name}</span>
+            <span class="ev__name display title-font" style={titleFontVars(ev.theme.titleFont, true).join('; ')}>
+              {ev.event.name}
+            </span>
             <span class="ev__meta muted">
               {formatDateRange(ev.event.startDate, ev.event.endDate)} · {ev.event.location}
             </span>

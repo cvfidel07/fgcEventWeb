@@ -202,9 +202,9 @@ Ideas por juego:
 - **Publicado el 9 nov 2026:** `feat/plataforma-multijuego` fusionada en `main`. A partir de aquí, cada push a `main` publica en `fgcspainlive.pages.dev`.
 - **Hecho cuando:** se fusiona en `main` y se publica.
 
-### Fase 6a — Formularios de solicitud, moderados en GitHub (en curso)
+### Fase 6a — Formularios de solicitud, moderados en GitHub ✅
 
-**Hecho (rama `feat/formularios`):**
+**Hecho (publicado el 10-11-2026, etiqueta `v1.0.0`):**
 
 - Tres formularios en modales, abiertos desde la barra de cada listado:
   - "Añadir streamer", junto al contador de quién está en directo (pestañas);
@@ -220,7 +220,11 @@ Ideas por juego:
 
 Sin límite de envíos por IP: con las tandas, alguien que monta un evento puede necesitar muchos envíos seguidos, y ya filtran Turnstile y la revisión humana.
 
-**Pendiente para publicarlo:** crear el webhook de Discord (`DISCORD_WEBHOOK_URL`) y hacer una prueba real de punta a punta.
+Probado en producción con una alta real de streamer (PR #1).
+
+Después: botón "Twitch / Twitter" en las tarjetas de participantes a los que les falta alguno (`functions/api/alta/cuenta.ts`). Un participante sin canal al que se le pone Twitch pasa a ser streamer del registro; la acción de rehacer cubre también estas solicitudes (`alta/cuenta-*`).
+
+**Borrar o editar algo publicado**, por ejemplo un evento de prueba: de momento se hace a mano en GitHub (abrir el archivo en `config/events/`, borrarlo y hacer commit en `main`). La web se reconstruye sola.
 
 Dos formularios: alta de streamer o participante, y alta de evento. La propuesta mantiene los JSON en el repo y usa **pull requests como cola de moderación**:
 
@@ -252,7 +256,9 @@ Opcionalmente, un streamer podría darse de alta iniciando sesión con Twitch. E
 
 Para los juegos sin configurar, un evento nuevo usa el tema por defecto. Añadir un juego configurado con su tema sigue siendo trabajo de desarrollo.
 
-### Fase 6b — Panel de moderación con roles (cuando haya moderadores)
+### Fase 6b — Panel de administración y moderación con Cloudflare Access (siguiente paso para escalar)
+
+**Primer paso, solo para el admin:** proteger `/admin` (página y Functions de `/api/admin/`) con una aplicación de Cloudflare Access que solo admite el email del admin. Ahí van las herramientas que no pueden estar a la vista de todos, empezando por **eliminar evento**: lista de eventos con un botón que borra su archivo de `main`. La Function comprueba además la cabecera `Cf-Access-Jwt-Assertion`, para no fiarse solo de la regla de Access. Después se amplía a moderadores como se describe abajo.
 
 Los moderadores no reciben acceso al repositorio ni necesitan cuenta de GitHub. Moderan desde un panel en la propia web:
 
@@ -285,6 +291,7 @@ Cada juego con una textura sutil detrás del contenido (ideas y referencias en l
 | Datos personales en los formularios (emails) | Protección de datos | Pedir lo mínimo. El repo es privado, así que las pull requests no son públicas |
 | Bloqueos de LaLiga a Cloudflare | La web cae desde España durante los partidos | Conocido; aparcado por ahora |
 | Cambio de nombre a `fgcspainlive` | Los enlaces a `fgc-event-web.pages.dev` | El proyecto antiguo redirige a la página del evento (fase 5) |
+| Sin protección de `main` (repo privado en el plan gratuito de GitHub; las reglas requieren GitHub Pro o repo público) | Quien tenga el `GITHUB_TOKEN` de Cloudflare podría borrar o reescribir `main` | Las Functions solo crean ramas `alta/…` y abren pull requests; el token es un secreto con caducidad; la copia local y las etiquetas de versión (`v1.0.0`…) permiten restaurar. Pasar a GitHub Pro y activar una regla en `main` si entra más gente |
 | Dar acceso al repo a moderadores | En repo privado gratuito no hay protección de ramas: podrían borrar o fusionar cualquier cosa | No se da acceso al repo. Los moderadores usan el panel de la fase 6b, que solo permite aprobar altas |
 | Token de GitHub con permiso de escritura en el servidor | Si se filtra, se podría modificar el repo | Token limitado a este repo y a contenido y pull requests, guardado como secreto |
 

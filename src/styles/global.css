@@ -72,6 +72,13 @@ a {
   text-transform: uppercase;
 }
 
+/* Rótulo en la fuente del juego de la página (o de su tarjeta); sin ella, igual que .display. */
+.display.title-font {
+  font-family: var(--font-title, var(--font-display));
+  font-style: var(--font-title-style, italic);
+  font-weight: var(--font-title-weight, 900);
+}
+
 .section-title {
   margin: 0 0 16px;
   font-family: var(--font-title, var(--font-display));

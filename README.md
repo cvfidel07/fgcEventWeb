@@ -55,6 +55,8 @@ Cualquiera puede pedir altas desde la web, en modales que se abren desde la barr
 - **Añadir streamer** (en las pestañas): uno o varios canales de Twitch.
 - **Proponer evento** (con el listado de eventos a la vista): se crea sin participantes.
 - **Añadir participante** (en la página de un evento): con o sin canal de Twitch; si ya están en la web, se eligen de las sugerencias.
+- **Twitter** (en la tarjeta de un streamer sin Twitter, en las pestañas): se lo añade en su archivo de `config/streamers/`.
+- **Twitch / Twitter** (en la tarjeta de un participante al que le falta alguno): añade su canal de Twitch, que lo da de alta como streamer en `config/streamers/` y el evento pasa a enlazarlo, o su Twitter (en la entrada del evento o, si es un streamer, en su archivo, para toda la web).
 
 Nada se publica directamente: cada solicitud abre una pull request en este repositorio con los cambios en `config/`, y se publica al fusionarla. Quien la envía deja su Discord o email, que solo aparece en la pull request y en el aviso de Discord.
 
@@ -65,7 +67,7 @@ Antes de abrirla, las Functions de [functions/api/alta/](functions/api/alta/) co
 - que los canales existen en Twitch;
 - que no están ya registrados ni pendientes en otra pull request.
 
-Si se apuntan a un evento participantes con canal que aún no están en el registro, la misma pull request los da de alta. Cada solicitud se avisa en Discord con el enlace a su pull request. En cada pull request, la acción [Validar configuración](.github/workflows/validar-config.yml) construye la web: si algo no pasa la validación, sale en rojo. Y como todas las solicitudes de participantes de un evento añaden al final de la misma lista, al fusionar una la acción [Rehacer solicitudes de participantes](.github/workflows/rehacer-participantes.yml) vuelve a crear las demás sobre `main` para que no queden en conflicto.
+Si se apuntan a un evento participantes con canal que aún no están en el registro, la misma pull request los da de alta. Cada solicitud se avisa en Discord con el enlace a su pull request. En cada pull request, la acción [Validar configuración](.github/workflows/validar-config.yml) construye la web: si algo no pasa la validación, sale en rojo. Y como todas las solicitudes de participantes y de cuentas de un evento tocan la misma lista, al fusionar una la acción [Rehacer solicitudes de participantes](.github/workflows/rehacer-participantes.yml) vuelve a crear las demás sobre `main` para que no queden en conflicto (si alguien ha cambiado en `main` la misma entrada, la deja como está para revisarla a mano).
 
 Configuración:
 

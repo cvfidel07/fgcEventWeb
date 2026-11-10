@@ -12,3 +12,13 @@ export const titleFonts = {
 } as const;
 
 export type TitleFont = keyof typeof titleFonts;
+
+/**
+ * Variables CSS de la fuente de títulos. Sin fuente, con `reset` se vuelve a la de la marca 2XKO
+ * (para un elemento dentro de una página que tiene otra, como una tarjeta de evento en "Todos").
+ */
+export function titleFontVars(name: TitleFont | undefined, reset = false): string[] {
+  const font = name ? titleFonts[name] : undefined;
+  if (font) return [`--font-title: ${font.family}`, `--font-title-weight: ${font.weight}`, `--font-title-style: ${font.style}`];
+  return reset ? ['--font-title: var(--font-display)', '--font-title-weight: 900', '--font-title-style: italic'] : [];
+}

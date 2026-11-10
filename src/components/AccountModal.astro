@@ -1,0 +1,91 @@
+---
+// "Añadir Twitch/Twitter" de un participante de un evento, o el Twitter de un streamer en las
+// pestañas: completa la cuenta que le falta. La abren los botones [data-open-account] de las
+// tarjetas (ParticipantCard con `accountModal`).
+import AltaModal from './AltaModal.astro';
+
+interface Props {
+  id: string;
+  /** Sin evento: tarjetas de las pestañas (streamers del registro). */
+  event?: { slug: string; name: string };
+}
+
+const { id, event } = Astro.props;
+---
+
+<AltaModal id={id} title="Añadir cuentas" endpoint="/api/alta/cuenta">
+  <Fragment slot="intro">
+    {
+      event ? (
+        <p>
+          Añade lo que le falta a <strong data-account-name /> en <strong>{event.name}</strong>. Lo revisaremos antes de
+          publicarlo.
+        </p>
+      ) : (
+        <p>
+          Añade el Twitter de <strong data-account-name />. Saldrá en toda la web cuando lo revisemos.
+        </p>
+      )
+    }
+  </Fragment>
+
+  <div class="field" data-account-field="twitch">
+    <label for={`${id}-twitch`}>Canal de Twitch</label>
+    <p class="hint" id={`${id}-twitch-hint`}>Quedará también en la web como streamer, no solo en este evento.</p>
+    <input
+      id={`${id}-twitch`}
+      name="twitch"
+      maxlength="100"
+      autocomplete="off"
+      placeholder="usuario o https://www.twitch.tv/usuario"
+      aria-describedby={`${id}-twitch-hint`}
+    />
+  </div>
+  <div class="field" data-account-field="x">
+    <label for={`${id}-x`}>Usuario de Twitter</label>
+    <input id={`${id}-x`} name="x" maxlength="100" autocomplete="off" placeholder="usuario o URL" />
+  </div>
+</AltaModal>
+
+<script type="application/json" data-account-event={id} set:html={JSON.stringify(event?.slug ?? '')} />
+
+<script>
+  import { setupModal } from '../scripts/alta';
+
+  document.querySelectorAll<HTMLDialogElement>('dialog[data-alta-modal]').forEach((dialog) => {
+    const data = document.querySelector(`[data-account-event="${dialog.id}"]`);
+    if (!data) return;
+    const event = JSON.parse(data.textContent!) as string;
+    const nameEl = dialog.querySelector<HTMLElement>('[data-account-name]')!;
+    const fields = {
+      twitch: dialog.querySelector<HTMLElement>('[data-account-field="twitch"]')!,
+      x: dialog.querySelector<HTMLElement>('[data-account-field="x"]')!,
+    };
+    const input = (name: 'twitch' | 'x') => fields[name].querySelector('input')!;
+    let participant = '';
+
+    setupModal(dialog, {
+      collect: () => {
+        const twitch = fields.twitch.hidden ? '' : input('twitch').value.trim();
+        const x = fields.x.hidden ? '' : input('x').value.trim();
+        if (!twitch && !x) return 'Escribe el canal de Twitch o el usuario de Twitter.';
+        return { event, participant, twitch, x };
+      },
+    });
+
+    // Cada tarjeta abre la misma modal con su participante y solo los campos que le faltan.
+    document.querySelectorAll<HTMLButtonElement>(`[data-open-account="${dialog.id}"]`).forEach((button) => {
+      button.addEventListener('click', () => {
+        const card = button.closest<HTMLElement>('[data-participant]')!;
+        if (participant !== card.dataset.participant) dialog.querySelector('form')!.reset();
+        participant = card.dataset.participant!;
+        nameEl.textContent = card.dataset.name!;
+        fields.twitch.hidden = 'twitch' in card.dataset;
+        fields.x.hidden = button.dataset.hasX !== undefined;
+        dialog.showModal();
+        dialog.dispatchEvent(new Event('alta:open'));
+        input(fields.twitch.hidden ? 'x' : 'twitch').focus();
+      });
+    });
+  });
+</script>

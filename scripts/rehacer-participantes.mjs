@@ -1,14 +1,17 @@
-// Rehace las solicitudes de participantes pendientes sobre el main actual.
+// Rehace las solicitudes de participantes y de cuentas pendientes sobre el main actual.
 //
-// Cada solicitud añade participantes al final de la lista de un evento. Si hay dos pendientes del
-// mismo evento, al fusionar una la otra queda en conflicto (las dos tocan el mismo sitio). Este
+// Las solicitudes de participantes añaden participantes al final de la lista de un evento, y las de
+// cuentas cambian la entrada de un participante (o el archivo de un streamer). Si hay dos pendientes
+// del mismo evento, al fusionar una la otra puede quedar en conflicto (tocan el mismo sitio). Este
 // script, que lanza la acción "Rehacer solicitudes de participantes" tras cada cambio en main,
-// vuelve a crear cada rama alta/participantes-* desde main con los mismos participantes añadidos.
+// vuelve a crear cada rama alta/participantes-* y alta/cuenta-* desde main con los mismos cambios.
 //
 // Uso: node scripts/rehacer-participantes.mjs (necesita git y gh con GH_TOKEN).
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { formatJson } from '../server/json-format.ts';
+
+const PREFIXES = ['alta/participantes-', 'alta/cuenta-'];
 
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { encoding: 'utf8', ...opts });
 const git = (...args) => run('git', args).trim();
@@ -22,10 +25,53 @@ const show = (rev, path) => {
 };
 /** Mismo id que usa el build para detectar participantes repetidos (src/config/index.ts). */
 const key = (p) => ('streamer' in p ? p.streamer : `sin-canal-${p.name.toLowerCase()}`);
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+/** Cambios de la solicitud que no se pueden rehacer sin pisar algo que ha cambiado en main. */
+class Clash extends Error {}
+
+/** Vuelve a aplicar sobre main los cambios del evento entre `base` y `head`. */
+function redoEvent(path, base, head) {
+  const before = JSON.parse(show(base, path));
+  const after = JSON.parse(show(head, path));
+  const current = show('origin/main', path);
+  if (current === null) throw new Clash('el evento ya no existe en main');
+  const now = JSON.parse(current);
+
+  // Entradas cambiadas (p. ej. un participante sin canal que pasa a ser streamer).
+  const replaced = [];
+  before.participants.forEach((old, i) => {
+    const updated = after.participants[i];
+    if (updated && !same(old, updated)) replaced.push({ old, updated });
+  });
+  for (const { old, updated } of replaced) {
+    const at = now.participants.findIndex((p) => key(p) === key(old));
+    if (at !== -1 && same(now.participants[at], updated)) continue;
+    if (at === -1 || !same(now.participants[at], old)) throw new Clash(`${key(old)} ha cambiado en main`);
+    if (now.participants.some((p, i) => i !== at && key(p) === key(updated))) throw new Clash(`${key(updated)} ya está en el evento`);
+    now.participants[at] = updated;
+  }
+
+  // Participantes añadidos al final, salvo los que ya estén.
+  const had = new Set(before.participants.map(key));
+  const present = new Set(now.participants.map(key));
+  const added = after.participants.slice(before.participants.length).filter((p) => !had.has(key(p)) && !present.has(key(p)));
+  now.participants.push(...added);
+  writeFileSync(path, formatJson(now));
+}
+
+/** Streamer nuevo o cambiado: se copia si main no lo ha tocado. */
+function redoStreamer(path, base, head) {
+  const now = show('origin/main', path);
+  const wanted = show(head, path);
+  if (now === wanted) return;
+  if (now !== null && now !== show(base, path)) throw new Clash(`${path} ha cambiado en main`);
+  writeFileSync(path, wanted);
+}
 
 const prs = JSON.parse(run('gh', ['pr', 'list', '--state', 'open', '--limit', '100', '--json', 'number,headRefName']));
-const pending = prs.filter((pr) => pr.headRefName.startsWith('alta/participantes-'));
-console.log(`${pending.length} solicitudes de participantes abiertas.`);
+const pending = prs.filter((pr) => PREFIXES.some((p) => pr.headRefName.startsWith(p)));
+console.log(`${pending.length} solicitudes de participantes o cuentas abiertas.`);
 
 git('fetch', 'origin', 'main');
 const main = git('rev-parse', 'origin/main');
@@ -44,37 +90,30 @@ for (const pr of pending) {
   const changed = git('diff', '--name-only', base, head).split('\n').filter(Boolean);
   const unexpected = changed.filter((f) => !/^config\/(events|streamers)\/[^/]+\.json$/.test(f));
   const events = changed.filter((f) => f.startsWith('config/events/'));
-  if (unexpected.length || events.length !== 1) {
-    console.log(`${label}: cambios que no son de una solicitud de participantes; se deja como está.`);
+  if (unexpected.length || events.length > 1 || changed.some((f) => show(head, f) === null)) {
+    console.log(`${label}: cambios que no son de una solicitud de participantes o cuentas; se deja como está.`);
     continue;
   }
 
   git('checkout', '--quiet', '-B', 'rehacer', 'origin/main');
+  const undo = () => {
+    git('checkout', '--quiet', '--', '.');
+    git('clean', '--quiet', '-fd', 'config');
+  };
 
-  // Participantes que añadía la solicitud, sobre la lista que hay ahora en main.
-  const [eventPath] = events;
-  const before = JSON.parse(show(base, eventPath));
-  const after = JSON.parse(show(head, eventPath));
-  const current = show('origin/main', eventPath);
-  if (current === null) {
-    console.log(`${label}: el evento ya no existe en main; se deja como está.`);
+  try {
+    for (const path of events) redoEvent(path, base, head);
+    for (const path of changed.filter((f) => f.startsWith('config/streamers/'))) redoStreamer(path, base, head);
+  } catch (err) {
+    if (!(err instanceof Clash)) throw err;
+    console.log(`${label}: ${err.message}; se deja como está.`);
+    undo();
     continue;
-  }
-  const now = JSON.parse(current);
-  const had = new Set(before.participants.map(key));
-  const present = new Set(now.participants.map(key));
-  const added = after.participants.filter((p) => !had.has(key(p)) && !present.has(key(p)));
-  now.participants.push(...added);
-  writeFileSync(eventPath, formatJson(now));
-
-  // Streamers nuevos de la solicitud, salvo los que ya estén en main.
-  for (const file of changed.filter((f) => f.startsWith('config/streamers/'))) {
-    if (show('origin/main', file) === null) writeFileSync(file, show(head, file));
   }
 
   if (!git('status', '--porcelain', '--', 'config')) {
-    console.log(`${label}: todos sus participantes ya están en main; se cierra.`);
-    run('gh', ['pr', 'close', String(pr.number), '--delete-branch', '--comment', 'Todos estos participantes ya están en el evento.']);
+    console.log(`${label}: todos sus cambios ya están en main; se cierra.`);
+    run('gh', ['pr', 'close', String(pr.number), '--delete-branch', '--comment', 'Estos cambios ya están en la web.']);
     continue;
   }
 
@@ -83,8 +122,7 @@ for (const pr of pending) {
     run('npm', ['run', 'build'], { stdio: 'ignore', shell: process.platform === 'win32' });
   } catch {
     console.log(`${label}: la versión rehecha no pasa el build; se deja como está.`);
-    git('checkout', '--quiet', '--', '.');
-    git('clean', '--quiet', '-fd', 'config');
+    undo();
     continue;
   }
 
