@@ -21,7 +21,7 @@ import {
   isDryRun,
   loadRegistry,
   notifyDiscord,
-  quote,
+  pullRequestBody,
   readBody,
   requireGitHub,
   respond,
@@ -135,7 +135,7 @@ export const onRequestPost: PagesFunction<FormsEnv> = async ({ request, env, wai
       `- **${eventName ? 'Participante' : 'Streamer'}:** ${who}`,
       ...changes.map((c) => `- **Añade:** ${c}`),
     ];
-    const prBody = [`Solicitud enviada desde el botón de añadir cuenta de ${eventName ? 'un participante' : 'un streamer'}.`, '', ...summary, '', `**Contacto:** ${contact}`, ...quote(comment)].join('\n');
+    const prBody = pullRequestBody(`Solicitud enviada desde el botón de añadir cuenta de ${eventName ? 'un participante' : 'un streamer'}.`, summary);
 
     if (isDryRun(env)) return dryRun(title, prBody, files);
     const url = await openPullRequest(env, { branch: uniqueBranch(`alta/cuenta-${slug || 'streamer'}-${slugify(who).slice(0, 30)}`), title, body: prBody, files });

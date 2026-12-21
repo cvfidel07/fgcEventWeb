@@ -17,7 +17,7 @@ import {
   list,
   loadRegistry,
   notifyDiscord,
-  quote,
+  pullRequestBody,
   readBody,
   requireGitHub,
   respond,
@@ -114,7 +114,7 @@ export const onRequestPost: PagesFunction<FormsEnv> = async ({ request, env, wai
       `- **Participantes nuevos:** ${unique.map(label).join(', ')}`,
       ...(newStreamers.length ? [`- **Streamers nuevos en el registro:** ${newStreamers.map((s) => s.login).join(', ')}`] : []),
     ];
-    const prBody = ['Solicitud enviada desde el formulario de participantes.', '', ...summary, '', `**Contacto:** ${contact}`, ...quote(comment)].join('\n');
+    const prBody = pullRequestBody('Solicitud enviada desde el formulario de participantes.', summary);
 
     if (isDryRun(env)) return dryRun(title, prBody, files);
     const url = await openPullRequest(env, { branch: uniqueBranch(`alta/participantes-${slug}`), title, body: prBody, files });

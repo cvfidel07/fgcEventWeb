@@ -17,7 +17,7 @@ import {
   list,
   loadRegistry,
   notifyDiscord,
-  quote,
+  pullRequestBody,
   readBody,
   requireGitHub,
   respond,
@@ -74,7 +74,7 @@ export const onRequestPost: PagesFunction<FormsEnv> = async ({ request, env, wai
     const summary = streamers.map(
       ({ login, streamer }) => `- **${streamer.name}**: https://www.twitch.tv/${login}${streamer.x ? ` · https://x.com/${streamer.x}` : ''}`,
     );
-    const prBody = ['Solicitud enviada desde el formulario de alta de streamers.', '', ...summary, '', `**Contacto:** ${contact}`, ...quote(comment)].join('\n');
+    const prBody = pullRequestBody('Solicitud enviada desde el formulario de alta de streamers.', summary);
 
     if (isDryRun(env)) return dryRun(title, prBody, files);
     const url = await openPullRequest(env, { branch: uniqueBranch(`alta/streamers-${logins[0]}`), title, body: prBody, files });

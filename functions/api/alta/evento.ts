@@ -17,7 +17,7 @@ import {
   list,
   loadRegistry,
   notifyDiscord,
-  quote,
+  pullRequestBody,
   readBody,
   requireGitHub,
   respond,
@@ -97,7 +97,7 @@ export const onRequestPost: PagesFunction<FormsEnv> = async ({ request, env, wai
       `- **Fechas:** ${event.startDate} → ${event.endDate} (${event.timezone})`,
       `- **Lugar:** ${event.location}`,
     ];
-    const prBody = ['Solicitud enviada desde el formulario de eventos.', '', ...summary, '', `**Contacto:** ${contact}`, ...quote(comment)].join('\n');
+    const prBody = pullRequestBody('Solicitud enviada desde el formulario de eventos.', summary);
 
     if (isDryRun(env)) return dryRun(title, prBody, files);
     const url = await openPullRequest(env, { branch: `alta/evento-${slug}`, title, body: prBody, files });

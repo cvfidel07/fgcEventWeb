@@ -121,7 +121,7 @@ export const slugify = (value: string) =>
 
 /**
  * Contacto de quien envía la solicitud: un usuario de Discord o un email. No se publica: solo va
- * en la pull request (repositorio privado) y en el aviso de Discord.
+ * en el aviso de Discord, nunca en la pull request (el repositorio es público).
  */
 export function contactFrom(input: unknown): string {
   const contact = text(input, 120).replace(/^@/, '');
@@ -163,8 +163,12 @@ export function requireGitHub(env: FormsEnv): void {
   }
 }
 
-/** Comentario libre como cita de Markdown. */
-export const quote = (comment: string) => (comment ? ['', '**Comentario:**', '', ...comment.split('\n').map((l) => `> ${l}`)] : []);
+/**
+ * Texto de la pull request de una solicitud. El repositorio es público: el contacto y el comentario
+ * de quien la envía no van aquí, solo en el aviso de Discord.
+ */
+export const pullRequestBody = (intro: string, summary: string[]) =>
+  [intro, '', ...summary, '', 'El contacto y el comentario de quien la envía están en el aviso de Discord.'].join('\n');
 
 /** Rama única para solicitudes que pueden repetirse (p. ej. varias tandas de participantes). */
 export const uniqueBranch = (prefix: string) => `${prefix}-${Date.now().toString(36)}`;

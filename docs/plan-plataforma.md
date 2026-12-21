@@ -212,7 +212,7 @@ Ideas por juego:
   - "Añadir participante", junto a "Solo en directo" en la página de cada evento.
 - Streamers y participantes van por tandas: "Añadir otro" guarda a la persona en una lista y todas van en una sola pull request (máximo 50). En participantes el nombre es obligatorio y el canal de Twitch opcional; al escribir el nombre se sugieren los streamers que ya están en la web.
 - El evento se propone sin participantes: se apuntan después desde su página. Tiene un desplegable de juego con iconos, canales oficiales, enlaces y fechas clave en listas a las que se pueden añadir filas.
-- Quien envía deja su Discord o email (obligatorio). No se publica: va en la pull request (repo privado) y en el aviso de Discord.
+- Quien envía deja su Discord o email (obligatorio). No se publica: va solo en el aviso de Discord, junto con el comentario. Las pull requests no los llevan, porque el repo es público.
 - Functions en `functions/api/alta/` (`streamers`, `participantes`, `evento`): Turnstile, validación con los esquemas del build, canales comprobados en Twitch y duplicados en el registro. Añadir participantes cambia el JSON del evento (solo se añaden líneas al final de la lista).
 - Aviso de cada solicitud en un canal de Discord por webhook (`DISCORD_WEBHOOK_URL`), con el enlace a la pull request y el contacto. Si está `DISCORD_MENTION_USER_ID`, el aviso menciona a esa cuenta para que le haga ping.
 - Acción de GitHub que construye la web en cada pull request, y modo de prueba en local (`FORMS_DRY_RUN`).
@@ -233,7 +233,7 @@ Dos formularios: alta de streamer o participante, y alta de evento. La propuesta
 3. La Function abre una pull request en GitHub con el cambio en el JSON.
 4. El admin la revisa y la fusiona. El build y la publicación son los de siempre.
 
-**Moderación en esta fase.** Solo modera el admin (cvfidel07), directamente en GitHub: revisa cada pull request y la fusiona o la cierra. No se dan permisos del repo a nadie más. Con un repo privado en el plan gratuito de GitHub, la protección de ramas no se aplica, así que cualquier colaborador con escritura podría fusionar cualquier cosa o borrar archivos.
+**Moderación en esta fase.** Solo modera el admin (cvfidel07), directamente en GitHub: revisa cada pull request y la fusiona o la cierra. No se dan permisos del repo a nadie más. Desde que el repo es público, GitHub permite proteger ramas y etiquetas gratis (reglas del repositorio).
 
 Esto resuelve la moderación sin base de datos y deja historial de quién añadió qué.
 
@@ -288,11 +288,11 @@ Cada juego con una textura sutil detrás del contenido (ideas y referencias en l
 | Categorías de Twitch por nombre | Clasificación rota si el nombre cambia | Usar el id de categoría |
 | Logos oficiales de los juegos en los temas | Marcas registradas: posible petición de retirada | Uso no comercial, sin aparentar ser oficial, aviso legal en el pie y retirada si lo piden. Revisar la política de contenido de fans de cada editora |
 | Última emisión sin datos para algunos streamers | Orden de "Todos" incompleto | Al final, en orden alfabético; se completa con el tiempo |
-| Datos personales en los formularios (emails) | Protección de datos | Pedir lo mínimo. El repo es privado, así que las pull requests no son públicas |
+| Datos personales en los formularios (emails) | Protección de datos | Pedir lo mínimo. El repo es público: el contacto y el comentario van solo al aviso de Discord, nunca a la pull request |
 | Bloqueos de LaLiga a Cloudflare | La web cae desde España durante los partidos | Conocido; aparcado por ahora |
 | Cambio de nombre a `fgcspainlive` | Los enlaces a `fgc-event-web.pages.dev` | El proyecto antiguo redirige a la página del evento (fase 5) |
-| Sin protección de `main` (repo privado en el plan gratuito de GitHub; las reglas requieren GitHub Pro o repo público) | Quien tenga el `GITHUB_TOKEN` de Cloudflare podría borrar o reescribir `main` | Las Functions solo crean ramas `alta/…` y abren pull requests; el token es un secreto con caducidad; la copia local y las etiquetas de versión (`v1.0.0`…) permiten restaurar. Pasar a GitHub Pro y activar una regla en `main` si entra más gente |
-| Dar acceso al repo a moderadores | En repo privado gratuito no hay protección de ramas: podrían borrar o fusionar cualquier cosa | No se da acceso al repo. Los moderadores usan el panel de la fase 6b, que solo permite aprobar altas |
+| Quien tenga el `GITHUB_TOKEN` de Cloudflare podría borrar o reescribir `main` | Pérdida de la rama de producción | Las Functions solo crean ramas `alta/…` y abren pull requests; el token es un secreto con caducidad. Con el repo público, una regla del repositorio impide borrar o reescribir `main` y las etiquetas `v*`; además, la copia local permite restaurar |
+| Dar acceso al repo a moderadores | Con permiso de escritura podrían fusionar o cambiar cualquier cosa que las reglas no protejan | No se da acceso al repo. Los moderadores usan el panel de la fase 6b, que solo permite aprobar altas |
 | Token de GitHub con permiso de escritura en el servidor | Si se filtra, se podría modificar el repo | Token limitado a este repo y a contenido y pull requests, guardado como secreto |
 
 ## Decisiones
