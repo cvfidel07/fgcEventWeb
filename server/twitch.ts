@@ -118,7 +118,7 @@ export async function getUsers(env: TwitchEnv, logins: string[]): Promise<Record
 }
 
 const durationToMs = (d: string) =>
-  [...d.matchAll(/(d+)([hms])/g)].reduce(
+  [...d.matchAll(/(\d+)([hms])/g)].reduce(
     (ms, [, n, unit]) => ms + Number(n) * { h: 3_600_000, m: 60_000, s: 1000 }[unit as 'h' | 'm' | 's'],
     0,
   );
